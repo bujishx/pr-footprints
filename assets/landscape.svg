@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="328" viewBox="0 0 1200 328" role="img" aria-label="">
+<defs>
+ <linearGradient id="sky" x2=".95" y2=".2"><stop stop-color="#0c1e29"/><stop offset=".62" stop-color="#153444"/><stop offset="1" stop-color="#28606b"/></linearGradient>
+ <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffebac"/><stop offset="1" stop-color="#fc9260"/></linearGradient>
+ <linearGradient id="water" x2="0" y2="1"><stop stop-color="#43848b"/><stop offset="1" stop-color="#143848"/></linearGradient>
+ <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#b7e4dc" opacity=".14"/></pattern>
+ <clipPath id="edge"><rect width="1200" height="328" rx="0"/></clipPath>
+</defs>
+<g clip-path="url(#edge)">
+<path fill="url(#sky)" d="M0 0h1200v328H0z"/>
+<path fill="url(#grid)" d="M0 0h1200v328H0z"/>
+<g fill="none" stroke="#aee7ce" opacity=".23"><circle cx="953" cy="123" r="103"/><circle cx="953" cy="123" r="131" stroke-dasharray="3 8"/><circle cx="953" cy="123" r="180" stroke-dasharray="1 7"/></g>
+<circle cx="953" cy="123" r="72" fill="url(#sun)"/>
+<g fill="#a2ebd6"><path d="M652 86h12m-6-6v12M1111 63h10m-5-5v10M783 45h7m-3-4v8" stroke="#b2e7d8" stroke-width="1.6"/><circle cx="592" cy="158" r="2.5"/><circle cx="750" cy="104" r="2.3"/><circle cx="1073" cy="71" r="3.5"/></g>
+<path d="M513 257 715 153 749 167 841 103 866 118 891 110 989 169 1088 128 1200 155V270H513Z" fill="#47888b"/>
+<path d="m740 184 101-81 25 15 25-8 82 52-75-33-26 9-29-18-53 46Z" fill="#8cc3b3"/>
+<path d="m530 248 189-90 78 45 53-33 29 12 58-16 57 24 96-46 110 59v68H530Z" fill="#245866"/>
+<path d="m597 248 111-48 124 35 59-27 78 7 156-111 75 28v124Z" fill="#183e50"/>
+<path d="m698 244 41-15 156 1 83-3 49-11 173 15v97H528Z" fill="url(#water)"/>
+<path d="M884 235h123m-102 6h78m-64 7h79m-95 8h54m-11 6h34m-62 11h44m-20 9h11" fill="none" stroke="#ffcc91" opacity=".75" stroke-linecap="round" stroke-width="2.5"/>
+<path fill="#0e2635" d="m0 304 285 5 125-24 107-31 105-40 40 7 29-12 110 43 80 10-86 10-127 56H0Zm933 24 56-40 84-27 48-32 79-15v114Z"/>
+<path d="M550 242 649 190 695 190 773 140 819 140 889 81" stroke="#b1ead4" fill="none" stroke-width="2.5" stroke-dasharray="5 6"/>
+<g fill="#102c38" stroke="#b1ead4" stroke-width="3"><circle cx="649" cy="190" r="6"/><circle cx="773" cy="140" r="6"/><circle cx="889" cy="81" r="6"/></g>
+</g></svg>

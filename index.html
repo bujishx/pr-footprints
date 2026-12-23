@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="查询 GitHub 公开外部 PR、合并率和贡献者名单，下载个人主页贡献卡片。Explore your open-source footprint across GitHub."
+    />
+    <meta name="color-scheme" content="light" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' blob: data: https://avatars.githubusercontent.com; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'"
+    />
+    <title>PR Footprints · GitHub 贡献足迹</title>
+    <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="src/app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <nav class="wrap">
+        <a href="./" class="brand"
+          ><img src="assets/mark.svg" alt="" width="33" height="33" />PR Footprints</a
+        >
+        <div class="tools">
+          <button id="help"></button><button id="lang"></button>
+          <a class="source" href="https://github.com/bujishx/pr-footprints">GitHub ↗</a>
+        </div>
+      </nav>
+    </header>
+    <main class="wrap">
+      <div class="intro">
+        <div>
+          <h1></h1>
+          <p id="subtitle"></p>
+        </div>
+        <form id="search">
+          <label class="input"
+            ><span aria-hidden="true">@</span
+            ><input
+              id="login"
+              type="text"
+              required
+              maxlength="40"
+              autocomplete="off"
+              spellcheck="false"
+              autocapitalize="off" /></label
+          ><button class="primary" id="go"></button>
+        </form>
+      </div>
+      <div id="status" role="status" aria-live="polite"></div>
+      <div id="view"><div class="panel splash">PR Footprints …</div></div>
+      <noscript>本工具需要 JavaScript。 Please enable JavaScript.</noscript>
+    </main>
+    <footer class="wrap">
+      <span>PR Footprints &nbsp; / &nbsp; <a href="https://github.com/bujishx">dalezhang</a></span
+      ><a id="feedback" href="https://github.com/bujishx/pr-footprints/issues"></a>
+    </footer>
+    <dialog id="modal">
+      <form method="dialog"><button id="dismiss" aria-label="关闭 / Close">×</button></form>
+      <div id="body"></div>
+    </dialog>
+  </body>
+</html>

@@ -1,0 +1,185 @@
+// Only use public REST endpoints. No credentials, proxy or third-party lookup.
+const API = 'https://api.github.com';
+const LOGIN = /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/i;
+const REPO_URL = /^https:\/\/api\.github\.com\/repos\/([a-z0-9-]+)\/([a-z0-9_.-]+)$/i;
+const MAX_PAGES = 5;
+const DETAIL_LIMIT = 8;
+
+function client(fetchImpl, signal) {
+  let exhausted = false;
+  return async (path) => {
+    signal?.throwIfAborted();
+    if (exhausted) throw new Error('GitHub 请求额度已用完，请稍后重试。');
+    const timeout = AbortSignal.timeout(15000);
+    try {
+      const response = await fetchImpl(API + path, {
+        signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        headers: { Accept: 'application/vnd.github+json' },
+      });
+      if (response.status === 429 || response.status === 403) {
+        exhausted =
+          response.status === 429 ||
+          response.headers.get('x-ratelimit-remaining') === '0' ||
+          response.headers.has('retry-after');
+        throw new Error('GitHub 暂时限制了访问，请稍后重试。');
+      }
+      if (response.status === 404) throw new Error('找不到该 GitHub 用户或公开数据。');
+      if (response.status === 422) throw new Error('GitHub 暂时无法搜索该用户，请检查用户名。');
+      if (!response.ok) throw new Error('GitHub 服务暂时不可用，请稍后重试。');
+      return response.status === 204 ? [] : await response.json();
+    } catch (error) {
+      signal?.throwIfAborted();
+      if (timeout.aborted) throw new Error('访问 GitHub 超时，请重试。');
+      if (error instanceof TypeError) throw new Error('无法连接 GitHub，请检查网络后重试。');
+      throw error;
+    }
+  };
+}
+
+function parsePR(item, login) {
+  const match = REPO_URL.exec(item?.repository_url);
+  if (!match || !item.pull_request || !Number.isSafeInteger(item.number) || item.number < 1) return;
+  const [, owner, name] = match;
+  if (
+    !LOGIN.test(owner) ||
+    name === '.' ||
+    name === '..' ||
+    owner.toLowerCase() === login.toLowerCase()
+  )
+    return;
+  if (item.user?.login?.toLowerCase() !== login.toLowerCase()) return;
+  const repo = owner + '/' + name;
+  const mergedAt = item.pull_request.merged_at ?? null;
+  return {
+    repo,
+    number: item.number,
+    title: item.title,
+    url: 'https://github.com/' + repo + '/pull/' + item.number,
+    state: mergedAt ? 'merged' : item.state === 'open' ? 'open' : 'closed',
+    createdAt: item.created_at,
+    updatedAt: item.updated_at,
+    mergedAt,
+  };
+}
+
+async function search(get, login, onProgress) {
+  const query = 'author:' + login + ' is:pr is:public -user:' + login;
+  const seen = new Map();
+  let total = 0;
+  let incomplete = false;
+  for (let page = 1; page <= MAX_PAGES; page++) {
+    onProgress?.('正在读取公开 PR，第 ' + page + ' 页');
+    const params = new URLSearchParams({
+      q: query,
+      sort: 'created',
+      order: 'desc',
+      per_page: 100,
+      page,
+    });
+    const data = await get('/search/issues?' + params).catch((error) => {
+      if (!seen.size) throw error;
+      return null;
+    });
+    if (!data) {
+      incomplete = true;
+      break;
+    }
+    if (!Number.isSafeInteger(data.total_count) || !Array.isArray(data.items)) {
+      throw new Error('GitHub 返回了无法识别的搜索结果，请重试。');
+    }
+    if (page === 1) total = data.total_count;
+    if (data.incomplete_results || data.total_count !== total) incomplete = true;
+    for (const item of data.items) {
+      const pr = parsePR(item, login);
+      if (pr) seen.set(pr.url.toLowerCase(), pr);
+    }
+    if (page * 100 >= total || data.items.length < 100) break;
+  }
+  const prs = [...seen.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return { total, incomplete: incomplete || total !== prs.length, prs };
+}
+
+async function creditFor(get, repo, login) {
+  // A full second page cannot establish absence. GitHub may also cache its list.
+  for (let page = 1; page <= 2; page++) {
+    const people = await get('/repos/' + repo + '/contributors?per_page=100&page=' + page);
+    if (!Array.isArray(people)) return 'unknown';
+    if (people.some((person) => person.login?.toLowerCase() === login.toLowerCase()))
+      return 'listed';
+    if (people.length < 100) return 'absent';
+  }
+  return 'unknown';
+}
+
+async function enrich(get, prs, login, onProgress, signal) {
+  // A single unavailable repository should never discard the rest of the report.
+  function unavailable() {
+    signal?.throwIfAborted();
+    return null;
+  }
+  const repos = new Map();
+  for (const pr of prs) {
+    const id = pr.repo.toLowerCase();
+    if (!repos.has(id))
+      repos.set(id, {
+        name: pr.repo,
+        stars: null,
+        language: null,
+        credit: 'unknown',
+        location: null,
+      });
+  }
+  const merged = prs
+    .filter((pr) => pr.mergedAt)
+    .sort((a, b) => b.mergedAt.localeCompare(a.mergedAt));
+  const queue = [...new Set(merged.map((pr) => pr.repo.toLowerCase()))].slice(0, DETAIL_LIMIT);
+  const owners = new Map();
+  let completed = 0;
+  const count = queue.length;
+  // At most three simultaneous requests and 32 optional calls per profile.
+  async function worker() {
+    while (queue.length) {
+      const repo = repos.get(queue.shift());
+      const owner = repo.name.split('/')[0].toLowerCase();
+      const info = await get('/repos/' + repo.name).catch(unavailable);
+      if (info) {
+        repo.stars = info.stargazers_count ?? null;
+        repo.language = info.language ?? null;
+      }
+      repo.credit = (await creditFor(get, repo.name, login).catch(unavailable)) ?? 'unknown';
+      if (!owners.has(owner)) owners.set(owner, get('/users/' + owner).catch(unavailable));
+      const profile = await owners.get(owner);
+      signal?.throwIfAborted();
+      repo.location = profile?.location?.trim() || null;
+      onProgress?.('正在核对已合并项目 ' + ++completed + ' / ' + count);
+    }
+  }
+  await Promise.all([worker(), worker(), worker()]);
+  return [...repos.values()];
+}
+
+export async function loadProfile(
+  login,
+  { signal, onProgress, fetchImpl = globalThis.fetch } = {},
+) {
+  const name = typeof login === 'string' ? login.trim().replace(/^@/, '') : '';
+  if (!LOGIN.test(name)) throw new Error('请输入有效的 GitHub 用户名。');
+  const get = client(fetchImpl, signal);
+  onProgress?.('正在查找 GitHub 账号');
+  const user = await get('/users/' + name);
+  if (user?.login?.toLowerCase() !== name.toLowerCase())
+    throw new Error('无法确认该 GitHub 用户。');
+  const result = await search(get, user.login, onProgress);
+  signal?.throwIfAborted();
+  const repos = await enrich(get, result.prs, user.login, onProgress, signal);
+  signal?.throwIfAborted();
+  return {
+    login: user.login,
+    avatarUrl: user.avatar_url,
+    updatedAt: new Date().toISOString(),
+    ...result,
+    repos,
+  };
+}

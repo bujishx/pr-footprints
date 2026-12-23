@@ -1,0 +1,646 @@
+{
+  "login": "bujishx",
+  "avatarUrl": "https://avatars.githubusercontent.com/u/47499248?v=4",
+  "updatedAt": "2026-12-23T03:57:29Z",
+  "total": 39,
+  "incomplete": false,
+  "prs": [
+    {
+      "repo": "FaustDream/Reflow",
+      "number": 9,
+      "title": "修复 CSV 文本前缀导致商品标题错列或读回失败的问题",
+      "url": "https://github.com/FaustDream/Reflow/pull/9",
+      "state": "open",
+      "createdAt": "2026-12-23T03:21:55Z",
+      "updatedAt": "2026-12-23T03:21:55Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "Usagi-org/ai-goofish-monitor",
+      "number": 568,
+      "title": "fix(results): 修复中文关键词生成的 JSONL 结果文件无法下载",
+      "url": "https://github.com/Usagi-org/ai-goofish-monitor/pull/568",
+      "state": "open",
+      "createdAt": "2026-12-23T03:21:38Z",
+      "updatedAt": "2026-12-23T03:21:38Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "fancyboi999/goofish-cli",
+      "number": 93,
+      "title": "fix(output): 避免标题和消息里的竖线或换行打乱 Markdown 表格",
+      "url": "https://github.com/fancyboi999/goofish-cli/pull/93",
+      "state": "merged",
+      "createdAt": "2026-12-23T03:21:22Z",
+      "updatedAt": "2026-12-23T03:38:51Z",
+      "mergedAt": "2026-12-23T03:38:51Z"
+    },
+    {
+      "repo": "GuDong2003/xianyu-auto-reply-fix",
+      "number": 182,
+      "title": "fix(orders): 按下单时间截取订单列表，避免补录旧单挤掉新单",
+      "url": "https://github.com/GuDong2003/xianyu-auto-reply-fix/pull/182",
+      "state": "merged",
+      "createdAt": "2026-12-23T03:21:05Z",
+      "updatedAt": "2026-12-23T03:54:03Z",
+      "mergedAt": "2026-12-23T03:54:01Z"
+    },
+    {
+      "repo": "Christ9038/Ydisks-Xianyu-Helper",
+      "number": 221,
+      "title": "修复资源库模板全部导入失败后清空筛选和勾选的问题",
+      "url": "https://github.com/Christ9038/Ydisks-Xianyu-Helper/pull/221",
+      "state": "open",
+      "createdAt": "2026-12-23T03:20:48Z",
+      "updatedAt": "2026-12-23T03:20:48Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "Comui520/second-eye",
+      "number": 12,
+      "title": "fix(offers): 修复目标规格含全角斜杠或容量单位时误判不匹配",
+      "url": "https://github.com/Comui520/second-eye/pull/12",
+      "state": "open",
+      "createdAt": "2026-12-23T03:17:46Z",
+      "updatedAt": "2026-12-23T03:17:46Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "chemmhi/FishAgent",
+      "number": 41,
+      "title": "fix(test): 隔离开发进程的 PID 文件，避免运行测试清除本地服务记录",
+      "url": "https://github.com/chemmhi/FishAgent/pull/41",
+      "state": "open",
+      "createdAt": "2026-12-23T03:17:29Z",
+      "updatedAt": "2026-12-23T03:17:29Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "fastfetch-cli/fastfetch",
+      "number": 2867,
+      "title": "CMake (Linux): drops stale pacman and battery test registrations",
+      "url": "https://github.com/fastfetch-cli/fastfetch/pull/2867",
+      "state": "merged",
+      "createdAt": "2026-12-23T02:09:53Z",
+      "updatedAt": "2026-12-23T02:46:54Z",
+      "mergedAt": "2026-12-23T02:46:54Z"
+    },
+    {
+      "repo": "brunnojob/stackatlas",
+      "number": 47,
+      "title": "fix(palette): match canonically equivalent Unicode names",
+      "url": "https://github.com/brunnojob/stackatlas/pull/47",
+      "state": "open",
+      "createdAt": "2026-12-23T02:05:09Z",
+      "updatedAt": "2026-12-23T02:05:09Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "danielroe/airspace",
+      "number": 79,
+      "title": "fix: keep replacement reads cached when older requests settle",
+      "url": "https://github.com/danielroe/airspace/pull/79",
+      "state": "open",
+      "createdAt": "2026-12-23T02:01:43Z",
+      "updatedAt": "2026-12-23T02:04:15Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "meka-im/google-trends-for-agent",
+      "number": 91,
+      "title": "fix(chart): show isolated traffic samples between gaps",
+      "url": "https://github.com/meka-im/google-trends-for-agent/pull/91",
+      "state": "open",
+      "createdAt": "2026-12-23T02:00:44Z",
+      "updatedAt": "2026-12-23T02:00:44Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "azakhary/humanoit",
+      "number": 111,
+      "title": "Keep integer-frame preview seeks and reverse playback in sync",
+      "url": "https://github.com/azakhary/humanoit/pull/111",
+      "state": "open",
+      "createdAt": "2026-12-23T02:00:05Z",
+      "updatedAt": "2026-12-23T02:02:51Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "fastfetch-cli/fastfetch",
+      "number": 2866,
+      "title": "Format: keeps combining marks at the truncation boundary",
+      "url": "https://github.com/fastfetch-cli/fastfetch/pull/2866",
+      "state": "open",
+      "createdAt": "2026-12-23T01:59:50Z",
+      "updatedAt": "2026-12-23T02:02:42Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "shanselman/gputaskman",
+      "number": 222,
+      "title": "fix(summary): use name and host to break ties at the top process cutoff",
+      "url": "https://github.com/shanselman/gputaskman/pull/222",
+      "state": "open",
+      "createdAt": "2026-12-23T01:59:18Z",
+      "updatedAt": "2026-12-23T01:59:18Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "StanislavV01/pdfctx",
+      "number": 29,
+      "title": "Keep DOCX table rows and cells inside content controls",
+      "url": "https://github.com/StanislavV01/pdfctx/pull/29",
+      "state": "open",
+      "createdAt": "2026-12-23T01:58:22Z",
+      "updatedAt": "2026-12-23T01:58:22Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "PVRLabs/statlite",
+      "number": 47,
+      "title": "fix(prometheus): keep OpenMetrics directives scoped to OpenMetrics",
+      "url": "https://github.com/PVRLabs/statlite/pull/47",
+      "state": "merged",
+      "createdAt": "2026-12-23T01:57:47Z",
+      "updatedAt": "2026-12-23T02:32:50Z",
+      "mergedAt": "2026-12-23T02:32:50Z"
+    },
+    {
+      "repo": "MobAI-App/simslim",
+      "number": 96,
+      "title": "fix(profile): reject trailing data before saving a profile",
+      "url": "https://github.com/MobAI-App/simslim/pull/96",
+      "state": "open",
+      "createdAt": "2026-12-23T01:57:34Z",
+      "updatedAt": "2026-12-23T01:57:34Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "NandhaKishorM/laya",
+      "number": 1759,
+      "title": "fix(ts): isolate in-flight embedding batches across cache clears",
+      "url": "https://github.com/NandhaKishorM/laya/pull/1759",
+      "state": "open",
+      "createdAt": "2026-12-23T01:57:20Z",
+      "updatedAt": "2026-12-23T01:57:20Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "caelyreth/incipit",
+      "number": 69,
+      "title": "fix(query): clamp month and year search ages to the last valid day",
+      "url": "https://github.com/caelyreth/incipit/pull/69",
+      "state": "open",
+      "createdAt": "2026-12-23T01:57:18Z",
+      "updatedAt": "2026-12-23T01:57:18Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "wader/fq",
+      "number": 1505,
+      "title": "json: Preserve decoder errors in the first value",
+      "url": "https://github.com/wader/fq/pull/1505",
+      "state": "open",
+      "createdAt": "2026-12-23T01:56:55Z",
+      "updatedAt": "2026-12-23T01:56:55Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "zhuyansen/new-term-radar",
+      "number": 18,
+      "title": "Report the first advertiser after an empty snapshot",
+      "url": "https://github.com/zhuyansen/new-term-radar/pull/18",
+      "state": "open",
+      "createdAt": "2026-12-23T01:54:52Z",
+      "updatedAt": "2026-12-23T01:54:52Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "andrewyng/openworker",
+      "number": 1094,
+      "title": "Preserve original tool output when previews exceed the byte budget",
+      "url": "https://github.com/andrewyng/openworker/pull/1094",
+      "state": "open",
+      "createdAt": "2026-12-22T22:58:39Z",
+      "updatedAt": "2026-12-22T22:58:39Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "sirmalloc/ccstatusline",
+      "number": 862,
+      "title": "fix(cwd): abbreviate Windows home paths with forward slashes",
+      "url": "https://github.com/sirmalloc/ccstatusline/pull/862",
+      "state": "open",
+      "createdAt": "2026-12-22T22:57:43Z",
+      "updatedAt": "2026-12-22T22:57:43Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "nicolargo/glances",
+      "number": 3971,
+      "title": "Match process filters against command-line arguments",
+      "url": "https://github.com/nicolargo/glances/pull/3971",
+      "state": "open",
+      "createdAt": "2026-12-22T22:57:40Z",
+      "updatedAt": "2026-12-22T22:59:02Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "NandhaKishorM/laya",
+      "number": 1755,
+      "title": "fix(ts): reject mismatched embedding dimensions before shortlist ranking",
+      "url": "https://github.com/NandhaKishorM/laya/pull/1755",
+      "state": "merged",
+      "createdAt": "2026-12-22T15:08:06Z",
+      "updatedAt": "2026-12-22T22:57:40Z",
+      "mergedAt": "2026-12-22T17:25:41Z"
+    },
+    {
+      "repo": "tirth8205/code-review-graph",
+      "number": 1325,
+      "title": "fix(parser): preserve Unicode letters in typed receiver names",
+      "url": "https://github.com/tirth8205/code-review-graph/pull/1325",
+      "state": "open",
+      "createdAt": "2026-12-22T15:07:43Z",
+      "updatedAt": "2026-12-22T22:57:41Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "Thysrael/Horizon",
+      "number": 300,
+      "title": "fix(hackernews): preserve paragraphs separated by unclosed tags",
+      "url": "https://github.com/Thysrael/Horizon/pull/300",
+      "state": "merged",
+      "createdAt": "2026-12-22T15:07:41Z",
+      "updatedAt": "2026-12-23T03:44:52Z",
+      "mergedAt": "2026-12-23T03:44:51Z"
+    },
+    {
+      "repo": "wader/fq",
+      "number": 1502,
+      "title": "csv: Report reader errors when decoding",
+      "url": "https://github.com/wader/fq/pull/1502",
+      "state": "merged",
+      "createdAt": "2026-12-22T15:07:18Z",
+      "updatedAt": "2026-12-22T22:57:37Z",
+      "mergedAt": "2026-12-22T16:08:12Z"
+    },
+    {
+      "repo": "guohuiyuan/go-music-dl",
+      "number": 319,
+      "title": "fix(core): isolate album search provider panics",
+      "url": "https://github.com/guohuiyuan/go-music-dl/pull/319",
+      "state": "merged",
+      "createdAt": "2026-12-22T15:06:40Z",
+      "updatedAt": "2026-12-23T02:58:30Z",
+      "mergedAt": "2026-12-23T02:58:30Z"
+    },
+    {
+      "repo": "charmbracelet/lipgloss",
+      "number": 825,
+      "title": "fix: preserve premultiplied alpha when lightening translucent colors",
+      "url": "https://github.com/charmbracelet/lipgloss/pull/825",
+      "state": "open",
+      "createdAt": "2026-12-22T15:06:36Z",
+      "updatedAt": "2026-12-22T22:57:34Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "toon-format/toon",
+      "number": 378,
+      "title": "fix(encode): reject unpaired surrogates in Map keys",
+      "url": "https://github.com/toon-format/toon/pull/378",
+      "state": "open",
+      "createdAt": "2026-12-22T15:03:40Z",
+      "updatedAt": "2026-12-22T22:57:33Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "KittenML/KittenTTS",
+      "number": 210,
+      "title": "Preserve punctuation between currency amounts in text normalization",
+      "url": "https://github.com/KittenML/KittenTTS/pull/210",
+      "state": "open",
+      "createdAt": "2026-12-22T14:59:50Z",
+      "updatedAt": "2026-12-22T22:57:30Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "Ray-lea/Argus",
+      "number": 821,
+      "title": "fix(scripts): 修复性能对照将缺测的 CPU 周期计为零的问题",
+      "url": "https://github.com/Ray-lea/Argus/pull/821",
+      "state": "open",
+      "createdAt": "2026-12-22T14:57:18Z",
+      "updatedAt": "2026-12-22T22:59:29Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "langgenius/dify",
+      "number": 49208,
+      "title": "fix(web): make Notion page previews reachable by keyboard",
+      "url": "https://github.com/langgenius/dify/pull/49208",
+      "state": "open",
+      "createdAt": "2026-12-22T14:45:49Z",
+      "updatedAt": "2026-12-22T22:59:50Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "openai/whisper",
+      "number": 2977,
+      "title": "Expand \"shan't\" to \"shall not\" in the English text normalizer",
+      "url": "https://github.com/openai/whisper/pull/2977",
+      "state": "open",
+      "createdAt": "2026-12-22T14:43:08Z",
+      "updatedAt": "2026-12-22T22:57:30Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "anomalyco/opencode",
+      "number": 75250,
+      "title": "fix(nix): provide nmedit for Ghostty on Darwin",
+      "url": "https://github.com/anomalyco/opencode/pull/75250",
+      "state": "open",
+      "createdAt": "2026-12-22T14:41:22Z",
+      "updatedAt": "2026-12-22T22:57:25Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "openai/openai-cookbook",
+      "number": 3576,
+      "title": "Handle infinite values in CSV Insights summaries and histograms",
+      "url": "https://github.com/openai/openai-cookbook/pull/3576",
+      "state": "open",
+      "createdAt": "2026-12-22T14:38:08Z",
+      "updatedAt": "2026-12-22T22:59:06Z",
+      "mergedAt": null
+    },
+    {
+      "repo": "fastfetch-cli/fastfetch",
+      "number": 2860,
+      "title": "CPU (x86): fixes SSE2 detection on processors without XSAVE",
+      "url": "https://github.com/fastfetch-cli/fastfetch/pull/2860",
+      "state": "merged",
+      "createdAt": "2026-12-22T14:36:44Z",
+      "updatedAt": "2026-12-22T22:57:22Z",
+      "mergedAt": "2026-12-22T15:08:41Z"
+    },
+    {
+      "repo": "ollama/ollama",
+      "number": 20803,
+      "title": "openai: keep tool calls paired when replaying compacted reasoning",
+      "url": "https://github.com/ollama/ollama/pull/20803",
+      "state": "open",
+      "createdAt": "2026-12-22T14:23:45Z",
+      "updatedAt": "2026-12-22T22:57:22Z",
+      "mergedAt": null
+    }
+  ],
+  "repos": [
+    {
+      "name": "FaustDream/Reflow",
+      "stars": 12,
+      "language": "TypeScript",
+      "credit": "unknown",
+      "location": null
+    },
+    {
+      "name": "Usagi-org/ai-goofish-monitor",
+      "stars": 22724,
+      "language": "Python",
+      "credit": "unknown",
+      "location": "China"
+    },
+    {
+      "name": "fancyboi999/goofish-cli",
+      "stars": 604,
+      "language": "Python",
+      "credit": "listed",
+      "location": null
+    },
+    {
+      "name": "GuDong2003/xianyu-auto-reply-fix",
+      "stars": 3246,
+      "language": "Python",
+      "credit": "absent",
+      "location": null
+    },
+    {
+      "name": "Christ9038/Ydisks-Xianyu-Helper",
+      "stars": 2964,
+      "language": "Go",
+      "credit": "unknown",
+      "location": "Beijing"
+    },
+    {
+      "name": "Comui520/second-eye",
+      "stars": 31,
+      "language": "Python",
+      "credit": "unknown",
+      "location": null
+    },
+    {
+      "name": "chemmhi/FishAgent",
+      "stars": 765,
+      "language": "TypeScript",
+      "credit": "unknown",
+      "location": "Tianjin"
+    },
+    {
+      "name": "fastfetch-cli/fastfetch",
+      "stars": 25710,
+      "language": "C",
+      "credit": "listed",
+      "location": null
+    },
+    {
+      "name": "brunnojob/stackatlas",
+      "stars": 186,
+      "language": "TypeScript",
+      "credit": "unknown",
+      "location": "Brazil"
+    },
+    {
+      "name": "danielroe/airspace",
+      "stars": 182,
+      "language": "TypeScript",
+      "credit": "unknown",
+      "location": "Edinburgh, UK"
+    },
+    {
+      "name": "meka-im/google-trends-for-agent",
+      "stars": 802,
+      "language": "TypeScript",
+      "credit": "unknown",
+      "location": null
+    },
+    {
+      "name": "azakhary/humanoit",
+      "stars": 6878,
+      "language": "JavaScript",
+      "credit": "unknown",
+      "location": null
+    },
+    {
+      "name": "shanselman/gputaskman",
+      "stars": 4174,
+      "language": "Python",
+      "credit": "unknown",
+      "location": "Portland, OR"
+    },
+    {
+      "name": "StanislavV01/pdfctx",
+      "stars": 1110,
+      "language": "Python",
+      "credit": "unknown",
+      "location": "Warsaw "
+    },
+    {
+      "name": "PVRLabs/statlite",
+      "stars": 355,
+      "language": "Go",
+      "credit": "listed",
+      "location": "United States of America"
+    },
+    {
+      "name": "MobAI-App/simslim",
+      "stars": 5111,
+      "language": "Go",
+      "credit": "unknown",
+      "location": null
+    },
+    {
+      "name": "NandhaKishorM/laya",
+      "stars": 36480,
+      "language": "Python",
+      "credit": "listed",
+      "location": null
+    },
+    {
+      "name": "caelyreth/incipit",
+      "stars": 378,
+      "language": "Go",
+      "credit": "unknown",
+      "location": null
+    },
+    {
+      "name": "wader/fq",
+      "stars": 10664,
+      "language": "Go",
+      "credit": "listed",
+      "location": "Stockholm, Sweden"
+    },
+    {
+      "name": "zhuyansen/new-term-radar",
+      "stars": 2302,
+      "language": "Python",
+      "credit": "unknown",
+      "location": null
+    },
+    {
+      "name": "andrewyng/openworker",
+      "stars": 24145,
+      "language": "Rust",
+      "credit": "unknown",
+      "location": null
+    },
+    {
+      "name": "sirmalloc/ccstatusline",
+      "stars": 13833,
+      "language": "TypeScript",
+      "credit": "unknown",
+      "location": "Charlotte, NC"
+    },
+    {
+      "name": "nicolargo/glances",
+      "stars": 34129,
+      "language": "Python",
+      "credit": "unknown",
+      "location": "Valbonne, France"
+    },
+    {
+      "name": "tirth8205/code-review-graph",
+      "stars": 33261,
+      "language": "Python",
+      "credit": "unknown",
+      "location": "London"
+    },
+    {
+      "name": "Thysrael/Horizon",
+      "stars": 16163,
+      "language": "Python",
+      "credit": "listed",
+      "location": null
+    },
+    {
+      "name": "guohuiyuan/go-music-dl",
+      "stars": 7711,
+      "language": "Go",
+      "credit": "listed",
+      "location": null
+    },
+    {
+      "name": "charmbracelet/lipgloss",
+      "stars": 12168,
+      "language": "Go",
+      "credit": "unknown",
+      "location": "/dev/tty"
+    },
+    {
+      "name": "toon-format/toon",
+      "stars": 25753,
+      "language": "TypeScript",
+      "credit": "unknown",
+      "location": null
+    },
+    {
+      "name": "KittenML/KittenTTS",
+      "stars": 17320,
+      "language": "Python",
+      "credit": "unknown",
+      "location": null
+    },
+    {
+      "name": "Ray-lea/Argus",
+      "stars": 33156,
+      "language": "Rust",
+      "credit": "unknown",
+      "location": null
+    },
+    {
+      "name": "langgenius/dify",
+      "stars": 163562,
+      "language": "Python",
+      "credit": "unknown",
+      "location": null
+    },
+    {
+      "name": "openai/whisper",
+      "stars": 115363,
+      "language": "Python",
+      "credit": "unknown",
+      "location": null
+    },
+    {
+      "name": "anomalyco/opencode",
+      "stars": 235403,
+      "language": "Rust",
+      "credit": "unknown",
+      "location": null
+    },
+    {
+      "name": "openai/openai-cookbook",
+      "stars": 78647,
+      "language": "Jupyter Notebook",
+      "credit": "unknown",
+      "location": null
+    },
+    {
+      "name": "ollama/ollama",
+      "stars": 191103,
+      "language": "Go",
+      "credit": "unknown",
+      "location": null
+    }
+  ]
+}
