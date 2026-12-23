@@ -9,8 +9,9 @@
 ## 第一次使用
 
 1. 打开网站，先查询自己的账号。首页的示例是 @bujishx 的历史快照。浏览器直接访问 GitHub 公开接口，无需登录或填写令牌。
-2. 在「合并项目」下点合并次数，可查看对应的 PR。选「已上榜」查看贡献者名单里已找到你的项目。在「PR 记录」中可按标题、仓库、编号和状态筛选。CSV 导出包含本次读取的全部记录。
-3. 点「生成贡献卡片」下载 SVG，把它放在个人主页 README 同一目录并粘贴页面给出的 Markdown。点「分享」可下载 PNG 或复制链接。图片显示导出时的数据，链接打开时会重新查询。
+2. 在「合并项目」下点合并次数，可查看对应的 PR。选「已上榜」查看贡献者名单里已找到你的项目。若有超过 16 个合并项目，在「项目影响力」下点「继续核对」，每批最多查 8 个更早的项目。
+3. 下载「项目与名单 CSV」，每个合并项目占一行，包含上榜状态、最近合并的 PR 和贡献者页面链接。「全部记录 CSV」则包含本次读取的所有 PR，包括还没合并的记录。
+4. 点「生成贡献卡片」下载 SVG，把它放在个人主页 README 同一目录并粘贴页面给出的 Markdown。分享链接会重新发起初次查询。若要保留续查结果，请下载 PNG 或 SVG。
 
 ## 让卡片每周自动更新
 
@@ -32,7 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: bujishx/pr-footprints@0f5e8380972d2eccd2073054626a9db2061e66a1
+      - uses: bujishx/pr-footprints@064c0683429911451e4be73de008df53d5bf6cc6
 ```
 
 在 **Actions → Update PR Footprints → Run workflow** 选择默认分支并手动运行一次。将下一行的 `USERNAME` 替换为自己的用户名，再加入个人主页的 `README.md`。
@@ -41,15 +42,15 @@ jobs:
 [![我的 GitHub 贡献足迹](./pr-footprints.svg)](https://bujishx.github.io/pr-footprints/?user=USERNAME&lang=zh)
 ```
 
-[主页示例](https://github.com/bujishx) · [运行配置](https://github.com/bujishx/bujishx/blob/main/.github/workflows/pr-footprints.yml) · [固定版本的源代码](https://github.com/bujishx/pr-footprints/tree/0f5e8380972d2eccd2073054626a9db2061e66a1)
+[主页示例](https://github.com/bujishx) · [运行配置](https://github.com/bujishx/bujishx/blob/main/.github/workflows/pr-footprints.yml) · [固定版本的源代码](https://github.com/bujishx/pr-footprints/tree/064c0683429911451e4be73de008df53d5bf6cc6)
 
 工作流在每周一北京时间 14:17 调度，也可以手动触发。它使用 GitHub 内置令牌和 `contents: write` 权限，提交根目录的 `pr-footprints.svg`。无需个人令牌，不检出你的仓库。目标位置有无关文件、接口限流或返回数据不完整时会停止写入。默认分支受保护而无法直接提交时，可以使用手动下载的 SVG。
 
 ## 数字怎么读
 
 - **外部 PR** 只计算本人发起、目标仓库不在本人账号下的公开 PR，包括向组织提交的 PR。按创建时间最多读取最近 500 条。合并率的分母包括开放中、已合并和未合并关闭的记录。
-- **贡献者名单** 按最近合并时间核对最多 8 个仓库，每个最多查看 200 名贡献者。名单可能延迟，也可能包含你此前的其他贡献。超出上限未查到、请求失败时显示「未核实」。卡片上 ≥ 表示至少已核实的数量，破折号表示还没有完成核对。
-- **项目 Star** 按能查到数据的已合并仓库去重相加。地区来自仓库所有者公开填写的资料。
+- **贡献者名单** 可能延迟，也可能包含你此前的其他贡献。网页和命令行先按合并时间核对最近 16 个项目，每周工作流最多查 50 个。每个项目最多查看 200 名贡献者。项目 CSV 里，`listed` 表示已找到账号，`absent` 表示查完名单未找到，尚未检查、名单不完整且未找到或请求失败都记为 `unknown`。卡片上 ≥ 表示已核实数量的下限，破折号表示还没有完成核对。
+- **项目 Star 和地区** 需要额外请求。在线查询只读取最近 8 个合并项目的详情，Star 总数旁会显示覆盖范围。地区来自仓库所有者公开填写的资料。
 - **隐私与限流**。网页没有访问统计脚本，成功的查询会在当前标签页内存里缓存三分钟。分享链接会包含用户名。遇到 GitHub 限流时请稍后重试。
 
 ## 本地运行

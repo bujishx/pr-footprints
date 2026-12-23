@@ -1,4 +1,4 @@
-export const actionCommit = '0f5e8380972d2eccd2073054626a9db2061e66a1';
+export const actionCommit = '064c0683429911451e4be73de008df53d5bf6cc6';
 export const workflow = `name: Update PR Footprints
 
 on:

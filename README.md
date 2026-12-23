@@ -9,8 +9,9 @@
 ## Check your contributions
 
 1. Enter a GitHub username or paste a profile URL. The browser reads public data directly from GitHub. No sign-in or personal token needed.
-2. Open a project's **merged** count to see the individual PRs. Use the **Listed** filter to find projects where GitHub returned your account in the contributor list.
-3. Choose **Profile card** to copy Markdown and download the SVG, or **Share** for a PNG and a link that reruns the lookup. Export all fetched PRs as CSV for a spreadsheet.
+2. Open a project's **merged** count to see its PRs. Use **Listed** to see where GitHub returned your account. If you have merges in more than 16 repositories, use **Check more** under **Project reach** to check older lists in batches of up to eight.
+3. Download **Projects & lists CSV** for one row per repository with merges, including its listing status, latest merged PR and contributor link. **All PRs CSV** includes each fetched PR, even if it didn't merge.
+4. Choose **Profile card** to copy Markdown and download the SVG, or **Share** for a PNG and a link that reruns the initial lookup. Download the image to keep the extra lists you checked.
 
 [![Search results showing project filters, PRs and separate contributor checks](assets/dashboard.png)](https://bujishx.github.io/pr-footprints/?lang=en)
 
@@ -36,7 +37,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: bujishx/pr-footprints@0f5e8380972d2eccd2073054626a9db2061e66a1
+      - uses: bujishx/pr-footprints@064c0683429911451e4be73de008df53d5bf6cc6
 ```
 
 Open **Actions → Update PR Footprints → Run workflow** once on the default branch. In `README.md`, replace `USERNAME` below with your GitHub handle.
@@ -45,15 +46,15 @@ Open **Actions → Update PR Footprints → Run workflow** once on the default b
 [![My PR Footprints](./pr-footprints.svg)](https://bujishx.github.io/pr-footprints/?user=USERNAME&lang=en)
 ```
 
-[See a working profile](https://github.com/bujishx) · [View the workflow](https://github.com/bujishx/bujishx/blob/main/.github/workflows/pr-footprints.yml) · [Review the pinned action](https://github.com/bujishx/pr-footprints/tree/0f5e8380972d2eccd2073054626a9db2061e66a1)
+[See a working profile](https://github.com/bujishx) · [View the workflow](https://github.com/bujishx/bujishx/blob/main/.github/workflows/pr-footprints.yml) · [Review the pinned action](https://github.com/bujishx/pr-footprints/tree/064c0683429911451e4be73de008df53d5bf6cc6)
 
 The workflow runs on Mondays at 06:17 UTC and on manual dispatch. It uses the built-in GitHub token with `contents: write` to commit the card. It doesn't check out your repository or require a personal secret. It leaves an unrelated file at the target path alone and skips the write on incomplete API responses. If your branch rules prevent direct writes, use the manual SVG.
 
 ## How to read the numbers
 
 - **External PRs** are public pull requests authored by the account in repositories it doesn't own, including organizations. The report covers up to the latest 500 by creation date. The merge rate includes open and closed PRs in the denominator.
-- **Contributor lists** are a separate check. A merge can appear before a list updates, and a listing can reflect other work. PR Footprints checks up to 200 contributors in each of the eight most recently merged-into repositories. A truncated or unavailable list without a match stays **Unverified**. A dash means no checks completed and ≥ marks a lower bound.
-- **Stars** belong to distinct repositories with available data. Locations come from public owner profiles.
+- **Contributor lists** can lag behind merges or reflect other work. The website and CLI start with the 16 repositories with the most recent merges. The weekly action checks up to 50. Each check reads up to 200 contributors. In the project CSV, `listed` means a match, `absent` means a complete list had no match and `unknown` covers pending, truncated or unavailable lists without a match. A dash means no checks completed and ≥ marks a lower bound.
+- **Stars and locations** use separate requests. The live website fetches these details for up to eight repositories and displays the coverage next to the star count. Locations come from public owner profiles.
 - **Privacy and limits**. The site has no analytics scripts. The web app keeps successful lookups in tab memory for three minutes. Usernames appear in share links. GitHub may throttle requests. If that happens, wait and retry. The demo and exported images are dated snapshots.
 
 ## Run locally
