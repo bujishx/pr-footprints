@@ -1,7 +1,7 @@
 {
   "login": "bujishx",
-  "avatarUrl": "https://avatars.githubusercontent.com/u/47499248?v=4",
-  "updatedAt": "2026-12-23T04:26:41Z",
+  "avatarUrl": "https://avatars.githubusercontent.com/u/47499248?u=7b4e78bd596ca7f636b1daa1750dd8d8f45ece0c&v=4",
+  "updatedAt": "2026-12-23T06:20:55Z",
   "total": 40,
   "incomplete": false,
   "prs": [
@@ -120,10 +120,10 @@
       "number": 91,
       "title": "fix(chart): show isolated traffic samples between gaps",
       "url": "https://github.com/meka-im/google-trends-for-agent/pull/91",
-      "state": "open",
+      "state": "merged",
       "createdAt": "2026-12-23T02:00:44Z",
-      "updatedAt": "2026-12-23T02:00:44Z",
-      "mergedAt": null
+      "updatedAt": "2026-12-23T05:39:02Z",
+      "mergedAt": "2026-12-23T05:39:02Z"
     },
     {
       "repo": "azakhary/humanoit",
@@ -202,7 +202,7 @@
       "url": "https://github.com/caelyreth/incipit/pull/69",
       "state": "open",
       "createdAt": "2026-12-23T01:57:18Z",
-      "updatedAt": "2026-12-23T01:57:18Z",
+      "updatedAt": "2026-12-23T05:55:59Z",
       "mergedAt": null
     },
     {
@@ -423,7 +423,7 @@
     },
     {
       "name": "Usagi-org/ai-goofish-monitor",
-      "stars": 22723,
+      "stars": 22730,
       "language": "Python",
       "credit": "unknown",
       "location": "China"
@@ -444,14 +444,14 @@
     },
     {
       "name": "Christ9038/Ydisks-Xianyu-Helper",
-      "stars": 2966,
+      "stars": 2972,
       "language": "Go",
       "credit": "unknown",
       "location": "Beijing"
     },
     {
       "name": "Comui520/second-eye",
-      "stars": 31,
+      "stars": 30,
       "language": "Python",
       "credit": "unknown",
       "location": null
@@ -465,7 +465,7 @@
     },
     {
       "name": "fastfetch-cli/fastfetch",
-      "stars": 25710,
+      "stars": 25709,
       "language": "C",
       "credit": "listed",
       "location": null
@@ -486,35 +486,35 @@
     },
     {
       "name": "meka-im/google-trends-for-agent",
-      "stars": 803,
+      "stars": 806,
       "language": "TypeScript",
-      "credit": "unknown",
+      "credit": "listed",
       "location": null
     },
     {
       "name": "azakhary/humanoit",
-      "stars": 6890,
+      "stars": 6932,
       "language": "JavaScript",
       "credit": "unknown",
       "location": null
     },
     {
       "name": "shanselman/gputaskman",
-      "stars": 4174,
+      "stars": 4175,
       "language": "Python",
       "credit": "unknown",
       "location": "Portland, OR"
     },
     {
       "name": "StanislavV01/pdfctx",
-      "stars": 1111,
+      "stars": 1115,
       "language": "Python",
       "credit": "unknown",
       "location": "Warsaw "
     },
     {
       "name": "PVRLabs/statlite",
-      "stars": 355,
+      "stars": 356,
       "language": "Go",
       "credit": "listed",
       "location": "United States of America"
@@ -528,7 +528,7 @@
     },
     {
       "name": "NandhaKishorM/laya",
-      "stars": 36480,
+      "stars": 36481,
       "language": "Python",
       "credit": "listed",
       "location": null
@@ -556,14 +556,14 @@
     },
     {
       "name": "andrewyng/openworker",
-      "stars": 24146,
+      "stars": 24148,
       "language": "Rust",
       "credit": "unknown",
       "location": null
     },
     {
       "name": "sirmalloc/ccstatusline",
-      "stars": 13833,
+      "stars": 13834,
       "language": "TypeScript",
       "credit": "unknown",
       "location": "Charlotte, NC"
@@ -584,14 +584,14 @@
     },
     {
       "name": "Thysrael/Horizon",
-      "stars": 16164,
+      "stars": 16171,
       "language": "Python",
       "credit": "listed",
       "location": null
     },
     {
       "name": "guohuiyuan/go-music-dl",
-      "stars": 7712,
+      "stars": 7714,
       "language": "Go",
       "credit": "listed",
       "location": null
@@ -605,7 +605,7 @@
     },
     {
       "name": "toon-format/toon",
-      "stars": 25753,
+      "stars": 25752,
       "language": "TypeScript",
       "credit": "unknown",
       "location": null
@@ -619,7 +619,7 @@
     },
     {
       "name": "Ray-lea/Argus",
-      "stars": 33186,
+      "stars": 33329,
       "language": "Rust",
       "credit": "unknown",
       "location": null
@@ -633,28 +633,28 @@
     },
     {
       "name": "openai/whisper",
-      "stars": 115366,
+      "stars": 115372,
       "language": "Python",
       "credit": "unknown",
       "location": null
     },
     {
       "name": "anomalyco/opencode",
-      "stars": 235406,
+      "stars": 235430,
       "language": "Rust",
       "credit": "unknown",
       "location": null
     },
     {
       "name": "openai/openai-cookbook",
-      "stars": 78648,
+      "stars": 78649,
       "language": "Jupyter Notebook",
       "credit": "unknown",
       "location": null
     },
     {
       "name": "ollama/ollama",
-      "stars": 191105,
+      "stars": 191114,
       "language": "Go",
       "credit": "unknown",
       "location": null

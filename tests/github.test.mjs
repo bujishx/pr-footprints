@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadProfile, parseLogin } from '../src/github.mjs';
+import { checkMoreLists, loadProfile, parseLogin } from '../src/github.mjs';
 
 function pr(number, repo = 'Group/Project', state = 'merged') {
   const date = new Date(Date.UTC(2025, 0, number)).toISOString();
@@ -142,12 +142,88 @@ test('limits searches to 500 PRs and keeps partial results if later pages fail',
   assert.equal(partial.incomplete, true);
 });
 
-test('queries the eight most recently merged projects, reusing the owner lookup', async () => {
-  const mock = fixture(Array.from({ length: 9 }, (_, i) => pr(i + 1, 'Group/p' + i)));
+test('checks the ninth contributor list without fetching extra metadata', async () => {
+  const mock = fixture([
+    pr(1, 'Other/Oldest'),
+    ...Array.from({ length: 8 }, (_, i) => pr(i + 2, 'Group/p' + i)),
+  ]);
   const profile = await loadProfile('example', mock);
-  assert.equal(profile.repos.filter((repo) => repo.credit === 'listed').length, 8);
-  assert.equal(profile.repos.find((repo) => repo.name === 'Group/p0').stars, null);
+  assert.equal(profile.repos.filter((repo) => repo.credit === 'listed').length, 9);
+  assert.equal(profile.repos.filter((repo) => repo.stars === 23).length, 8);
+  assert.equal(mock.calls.includes('/repos/Other/Oldest'), false);
+  assert.equal(mock.calls.includes('/users/other'), false);
   assert.equal(mock.calls.filter((path) => path === '/users/group').length, 1);
+});
+
+test('checks 16 distinct projects by latest merge and leaves the rest unverified', async () => {
+  const items = Array.from({ length: 17 }, (_, i) => pr(i + 1, 'Group/p' + i));
+  // The oldest PR merged last. Two other merges belong to the same project.
+  items[0].pull_request.merged_at = '2025-02-01T00:00:00Z';
+  items.push(pr(18, 'group/P16'));
+  for (const includeMetadata of [true, false]) {
+    const mock = fixture(items);
+    const { repos } = await loadProfile('example', { ...mock, includeMetadata });
+    assert.equal(mock.calls.filter((path) => path.endsWith('/contributors')).length, 16);
+    assert.equal(repos.filter((repo) => repo.credit === 'listed').length, 16);
+    assert.equal(repos.find((repo) => repo.name === 'Group/p0').credit, 'listed');
+    assert.equal(repos.find((repo) => repo.name === 'Group/p1').credit, 'unknown');
+    if (!includeMetadata) assert.equal(mock.calls.length, 17);
+  }
+});
+
+function profileWithMoreLists() {
+  const items = Array.from({ length: 25 }, (_, i) => pr(i + 1, 'Group/p' + i));
+  return loadProfile('example', fixture(items));
+}
+
+test('continues eight lists at a time without repeating search, metadata or prior lists', async () => {
+  const profile = await profileWithMoreLists();
+  const original = structuredClone(profile);
+  const more = fixture([]);
+  const next = await checkMoreLists(profile, more);
+  assert.deepEqual(profile, original);
+  assert.deepEqual(next.remaining, ['Group/p0']);
+  assert.equal(next.repos.filter((repo) => repo.credit === 'listed').length, 24);
+  assert.deepEqual(
+    [...more.calls].sort(),
+    Array.from({ length: 8 }, (_, i) => '/repos/Group/p' + (i + 1) + '/contributors'),
+  );
+  const complete = await checkMoreLists(next, more);
+  assert.deepEqual(complete.remaining, []);
+  assert.ok(complete.repos.every((repo) => repo.credit === 'listed'));
+  assert.equal(more.calls.at(-1), '/repos/Group/p0/contributors');
+  await checkMoreLists(complete, more);
+  assert.equal(more.calls.length, 9);
+});
+
+test('aborting a continuation leaves the original report intact', async () => {
+  const profile = await profileWithMoreLists();
+  const original = structuredClone(profile);
+  const controller = new AbortController();
+  const more = fixture([], {
+    detail() {
+      if (more.calls.length === 4) controller.abort();
+      return Response.json([{ login: 'Example' }]);
+    },
+  });
+  await assert.rejects(checkMoreLists(profile, { ...more, signal: controller.signal }), {
+    name: 'AbortError',
+  });
+  assert.deepEqual(profile, original);
+});
+
+test('a rate limit during continuation keeps prior listings and blocks extra requests', async () => {
+  const profile = await profileWithMoreLists();
+  const more = fixture([], { detail: () => new Response(null, { status: 429 }) });
+  const limited = await checkMoreLists(profile, more);
+  assert.equal(limited.limited, true);
+  assert.equal(profile.limited, false);
+  assert.equal(limited.repos.filter((repo) => repo.credit === 'listed').length, 16);
+  assert.equal(limited.repos.filter((repo) => repo.credit === 'unknown').length, 9);
+  const attempts = more.calls.length;
+  assert.ok(attempts > 0 && attempts <= 3);
+  await checkMoreLists(limited, more);
+  assert.equal(more.calls.length, attempts);
 });
 
 test('distinguishes second-page credit, absent, truncated, and failed contributor lookups', async () => {

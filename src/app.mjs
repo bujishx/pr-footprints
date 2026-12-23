@@ -1,6 +1,6 @@
-import { loadProfile, parseLogin } from './github.mjs';
+import { checkMoreLists, loadProfile, MORE_LISTS, parseLogin } from './github.mjs';
 import { actionCommit, asPNG, markdown, queryURL, workflow } from './share.mjs';
-import { summarize, exportCSV } from './stats.mjs';
+import { summarize, exportCSV, exportProjects } from './stats.mjs';
 import { renderCard } from './card.mjs';
 
 const $ = (selector) => document.querySelector(selector);
@@ -143,7 +143,7 @@ function help() {
     `
     <p>${t('输入 GitHub 用户名即可查询。不需要登录，不接收令牌。查询从浏览器直达 GitHub 的公开 API，仅在当前页面短暂缓存。', 'Look up a GitHub username without signing in or supplying a token. Queries go directly to GitHub’s public API. Only this tab holds a short-lived cache.')}</p>
     <p>${t('只看本人发起、目标仓库不在本人账号下的公开 PR，包括向组织提交的 PR。按创建时间最多读取最新 500 条。合并率为已合并数除以本次读取的全部 PR 数，含开放中的 PR。', 'Public PRs authored by the user in repositories outside their account, including organizations. Up to 500 most recently created PRs. The merge rate divides merged PRs by all fetched PRs, including open ones.')}</p>
-    <p>${t('按最近合并时间优先核对 8 个仓库，每个最多查看贡献者名单前 200 人。名单可能有延迟，也可能包含用户的其他贡献。未核实表示检查不完整。已合并与已上榜分开计算。', 'Up to eight most recently merged-into repositories are checked, scanning up to 200 contributors per repo. Lists may lag or reflect other contributions. Unverified means the check is incomplete. Merges and listings are separate.')}</p>
+    <p>${t('按最近合并时间先核对 16 个仓库，可分批继续，每批最多 8 个。每个仓库最多查看 200 名贡献者。名单可能延迟更新，也可能包含之前的贡献。未核实表示检查不完整。', 'We check the 16 most recent repositories with merges first. Continue in batches of up to eight. We scan up to 200 contributors per repo. Lists may lag or reflect earlier work. Unverified means the check is incomplete.')}</p>
     <p>${t('Star 数按已合并项目去重相加，代表这些项目的关注度。地区来自仓库所有者公开填写的资料。GitHub 访问受限时可能只有部分数据。', 'Stars are summed once per merged-into repository, indicating project popularity. Locations come from public owner profiles. API limits may leave some fields unavailable.')}</p>
     <p><a href="https://github.com/bujishx/pr-footprints#readme">README ↗</a></p>`,
   );
@@ -159,6 +159,7 @@ function sidebar() {
     ? `conic-gradient(${colors.merged} ${a}%,${colors.open} ${a}% ${b}%,${colors.closed} ${b}%)`
     : '#e8eeed';
   const locations = s.rows.filter((r) => r.location);
+  const next = Math.min(profile.remaining?.length || 0, MORE_LISTS);
   return `<section class="panel"><h2>${t('PR 状态', 'PR breakdown')}</h2>
     <div class="split"><div class="ring" style="background:${ring}"><div><strong>${s.rate}</strong><small>${t('合并率', 'Merge rate')}</small></div></div>
     <ul class="legend">${['merged', 'open', 'closed'].map((k) => `<li><i class="dot" style="background:${colors[k]}"></i>${labels[k]}<strong>${s[k]}</strong></li>`).join('')}</ul></div>
@@ -168,7 +169,9 @@ function sidebar() {
     <div class="meter-label"><span>${t('已合并的仓库', 'Repos with merges')}</span><b>${s.projects}</b></div>
     <div class="metric"><b>${s.starsKnown ? fmt(s.stars) : '—'}</b> ★<small>${t('已合并项目累计 Star，按仓库去重', 'Stars across unique merged-into repos')} · ${s.starsKnown}/${s.projects}</small></div>
     <div class="meter-label"><span>${t('贡献者名单已核实', 'Lists checked')}</span><b>${s.verified} / ${s.projects}</b></div>
-    <progress value="${s.verified}" max="${s.projects || 1}"></progress>
+    <progress aria-label="${t('已核实名单', 'Lists checked')}" value="${s.verified}" max="${s.projects || 1}"></progress>
+    ${next && !sample && !profile.limited ? `<button id="more-lists">${t('继续核对 ' + next + ' 个仓库', 'Check ' + next + ' more ' + (next === 1 ? 'repository' : 'repositories'))} →</button>` : ''}
+    ${s.projects ? `<button class="export" id="projects-csv">${icon('download')}${t('项目与名单 CSV', 'Projects & lists CSV')}</button>` : ''}
     <p class="foot" style="margin-top:17px">${t('名单可能延迟更新。未核实的仓库不计入已上榜数。', 'Contributor lists may lag. Unverified repositories do not count as listings.')}</p></section>
     ${
       locations.length
@@ -228,7 +231,8 @@ function render() {
       <div class="filters"><input type="search" id="filter"><select id="state"></select></div>
       <div id="rows" class="rows"></div>
       <div class="paging"><span id="count" aria-live="polite"></span><div><button id="prev">${t('上一页', 'Prev')}</button><button id="next">${t('下一页', 'Next')}</button></div></div></section>
-      <aside>${sidebar()}</aside></div>`;
+      <aside></aside></div>`;
+  renderSidebar();
   if (sample) $('#reload').onclick = () => search(profile.login);
   const img = $('.avatar img');
   if (img) {
@@ -375,7 +379,59 @@ function setBusy(busy) {
   $('#go').disabled = busy;
   $('#lang').disabled = busy;
   $('#view').setAttribute('aria-busy', busy);
-  for (const button of document.querySelectorAll('#card, #share, #reload')) button.disabled = busy;
+  for (const button of document.querySelectorAll(
+    '#card, #share, #reload, #more-lists, #projects-csv',
+  ))
+    button.disabled = busy;
+}
+
+function renderSidebar() {
+  $('aside').innerHTML = sidebar();
+  if ($('#more-lists')) $('#more-lists').onclick = moreLists;
+  if ($('#projects-csv'))
+    $('#projects-csv').onclick = () =>
+      download(exportProjects(summary), summary.login + '-projects.csv', 'text/csv;charset=utf-8');
+}
+
+// Keep the chosen page, filter and tab when more evidence arrives.
+function updateDetails(data) {
+  profile = data;
+  summary = summarize(data);
+  $('.stats').innerHTML = statistics();
+  renderSidebar();
+  $('#warning').innerHTML = warning();
+  if (tab === 'projects') drawRows();
+}
+
+async function moreLists() {
+  const req = (currentRequest = new AbortController());
+  setBusy(true);
+  inform(t('正在核对更多名单…', 'Checking more lists…'), t('取消', 'Cancel'), () => req.abort());
+  try {
+    const previous = profile;
+    const data = await checkMoreLists(previous, { signal: req.signal });
+    if (req !== currentRequest || req.signal.aborted) return;
+    const key = data.login.toLowerCase();
+    const hit = cache.get(key);
+    if (data.limited) cache.delete(key);
+    else if (hit?.data === previous) hit.data = data;
+    updateDetails(data);
+    inform(
+      t(
+        '已核实 ' + summary.verified + ' / ' + summary.projects + ' 份名单。',
+        summary.verified + ' of ' + summary.projects + ' lists verified.',
+      ),
+    );
+  } catch {
+    if (req === currentRequest)
+      inform(
+        req.signal.aborted
+          ? t('已取消，保留之前的结果。', 'Canceled. Previous results kept.')
+          : t('未能继续核对，请重试。', 'Could not check more lists. Please retry.'),
+      );
+  } finally {
+    if (req === currentRequest) setBusy(false);
+  }
 }
 function display(data, isSample, initialValue) {
   profile = data;
@@ -449,13 +505,7 @@ async function search(value) {
     if (!data.limited && (!hit || hit.data !== data)) cache.set(key, { data, at: Date.now() });
     if (cache.size > 12) cache.delete(cache.keys().next().value);
     if (preview) {
-      // Preserve the selected tab, filter and page while the slow requests finish.
-      profile = data;
-      summary = summarize(data);
-      $('.stats').innerHTML = statistics();
-      $('aside').innerHTML = sidebar();
-      $('#warning').innerHTML = warning();
-      if (tab === 'projects') drawRows();
+      updateDetails(data);
     } else {
       display(data, false, value);
     }

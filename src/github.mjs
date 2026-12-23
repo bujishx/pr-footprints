@@ -5,6 +5,8 @@ const LOGIN = /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/i;
 const REPO_URL = /^https:\/\/api\.github\.com\/repos\/([a-z0-9-]+)\/([a-z0-9_.-]+)$/i;
 const MAX_PAGES = 5;
 const DETAIL_LIMIT = 8;
+const LIST_LIMIT = 16;
+export const MORE_LISTS = 8;
 
 export function parseLogin(input) {
   if (typeof input !== 'string') return '';
@@ -136,7 +138,55 @@ async function creditFor(get, repo, login) {
   return 'unknown';
 }
 
-async function enrich(get, prs, login, onProgress, signal, includeMetadata) {
+async function batch(rows, visit, signal) {
+  const pending = [...rows];
+  async function worker() {
+    while (pending.length) {
+      signal?.throwIfAborted();
+      await visit(pending.shift());
+    }
+  }
+  await Promise.all([worker(), worker(), worker()]);
+}
+
+async function checkLists(get, rows, login, signal, onProgress) {
+  let completed = 0;
+  await batch(
+    rows,
+    async (repo) => {
+      try {
+        repo.credit = await creditFor(get, repo.name, login);
+      } catch {
+        signal?.throwIfAborted();
+        repo.credit = 'unknown';
+      }
+      onProgress?.('正在核对已合并项目 ' + ++completed + ' / ' + rows.length);
+    },
+    signal,
+  );
+  signal?.throwIfAborted();
+}
+
+// Continue the same lookup without repeating search, previous lists or metadata.
+// Work on copies so a cancelled batch never changes the displayed or cached data.
+export async function checkMoreLists(profile, { signal, fetchImpl = globalThis.fetch } = {}) {
+  if (!profile.remaining?.length || profile.limited) return profile;
+  const limits = { hit: false };
+  const get = client(fetchImpl, signal, limits);
+  const names = new Set(profile.remaining.slice(0, MORE_LISTS));
+  const repos = profile.repos.map((repo) => (names.has(repo.name) ? { ...repo } : repo));
+  const selected = repos.filter((repo) => names.has(repo.name));
+  await checkLists(get, selected, profile.login, signal);
+  return {
+    ...profile,
+    repos,
+    remaining: profile.remaining.slice(MORE_LISTS),
+    limited: limits.hit,
+    resetAt: limits.resetAt,
+  };
+}
+
+async function enrich(get, prs, login, onProgress, signal, includeMetadata, listLimit) {
   // A single unavailable repository should never discard the rest of the report.
   function unavailable() {
     signal?.throwIfAborted();
@@ -157,46 +207,51 @@ async function enrich(get, prs, login, onProgress, signal, includeMetadata) {
   const merged = prs
     .filter((pr) => pr.mergedAt)
     .sort((a, b) => b.mergedAt.localeCompare(a.mergedAt));
-  const queue = [...new Set(merged.map((pr) => pr.repo.toLowerCase()))].slice(0, DETAIL_LIMIT);
-  // Spend the available request budget on evidence of contribution first.
-  const selected = queue.map((id) => repos.get(id));
-  async function batch(rows, visit) {
-    const pending = [...rows];
-    async function worker() {
-      while (pending.length) {
-        signal?.throwIfAborted();
-        await visit(pending.shift());
-      }
-    }
-    await Promise.all([worker(), worker(), worker()]);
-  }
-  let completed = 0;
-  await batch(selected, async (repo) => {
-    repo.credit = (await creditFor(get, repo.name, login).catch(unavailable)) ?? 'unknown';
-    onProgress?.('正在核对已合并项目 ' + ++completed + ' / ' + selected.length);
-  });
-  if (!includeMetadata) return [...repos.values()];
+  const queue = [...new Set(merged.map((pr) => pr.repo.toLowerCase()))].map((id) => repos.get(id));
+  // Checking another list shouldn't also cost two requests for stars and location.
+  await checkLists(get, queue.slice(0, listLimit), login, signal, onProgress);
+  const result = {
+    repos: [...repos.values()],
+    remaining: queue.slice(listLimit).map((repo) => repo.name),
+  };
+  if (!includeMetadata) return result;
+  const selected = queue.slice(0, DETAIL_LIMIT);
   if (selected.length) onProgress?.('正在读取仓库详情');
-  await batch(selected, async (repo) => {
-    const info = await get('/repos/' + repo.name).catch(unavailable);
-    repo.stars = info?.stargazers_count ?? null;
-    repo.language = info?.language ?? null;
-  });
+  await batch(
+    selected,
+    async (repo) => {
+      const info = await get('/repos/' + repo.name).catch(unavailable);
+      repo.stars = info?.stargazers_count ?? null;
+      repo.language = info?.language ?? null;
+    },
+    signal,
+  );
   const ownerOf = (repo) => repo.name.split('/')[0].toLowerCase();
   const owners = new Set(selected.map(ownerOf));
   if (owners.size) onProgress?.('正在读取公开地区');
-  await batch(owners, async (owner) => {
-    const profile = await get('/users/' + owner).catch(unavailable);
-    for (const repo of selected) {
-      if (ownerOf(repo) === owner) repo.location = profile?.location?.trim() || null;
-    }
-  });
-  return [...repos.values()];
+  await batch(
+    owners,
+    async (owner) => {
+      const profile = await get('/users/' + owner).catch(unavailable);
+      for (const repo of selected) {
+        if (ownerOf(repo) === owner) repo.location = profile?.location?.trim() || null;
+      }
+    },
+    signal,
+  );
+  return result;
 }
 
 export async function loadProfile(
   login,
-  { signal, onProgress, onOverview, includeMetadata = true, fetchImpl = globalThis.fetch } = {},
+  {
+    signal,
+    onProgress,
+    onOverview,
+    includeMetadata = true,
+    listLimit = LIST_LIMIT,
+    fetchImpl = globalThis.fetch,
+  } = {},
 ) {
   const name = parseLogin(login);
   if (!name) throw new Error('请输入有效的 GitHub 用户名。');
@@ -219,7 +274,15 @@ export async function loadProfile(
   if (result.prs.some((pr) => pr.mergedAt)) {
     onOverview?.({ ...overview, repos: [], limited: limits.hit });
   }
-  const repos = await enrich(get, result.prs, user.login, onProgress, signal, includeMetadata);
+  const details = await enrich(
+    get,
+    result.prs,
+    user.login,
+    onProgress,
+    signal,
+    includeMetadata,
+    listLimit,
+  );
   signal?.throwIfAborted();
-  return { ...overview, limited: limits.hit, resetAt: limits.resetAt, repos };
+  return { ...overview, limited: limits.hit, resetAt: limits.resetAt, ...details };
 }

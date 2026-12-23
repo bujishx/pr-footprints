@@ -47,30 +47,53 @@ export function summarize(profile) {
   };
 }
 
-export function exportCSV(prs) {
+function csv(rows) {
   // Prefix spreadsheet formulas even if the first character is whitespace.
   function cell(value) {
     const text = String(value ?? '');
     const prefix = /^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(text) ? "'" : '';
     return '"' + prefix + text.replaceAll('"', '""') + '"';
   }
-  return (
-    '\uFEFF' +
+  return '\uFEFF' + rows.map((row) => row.map(cell).join(',')).join('\r\n') + '\r\n';
+}
+
+export function exportCSV(prs) {
+  return csv([
+    ['repository', 'number', 'state', 'title', 'created_at', 'updated_at', 'merged_at', 'url'],
+    ...prs.map((p) => [
+      p.repo,
+      p.number,
+      p.state,
+      p.title,
+      p.createdAt,
+      p.updatedAt,
+      p.mergedAt,
+      p.url,
+    ]),
+  ]);
+}
+
+export function exportProjects({ login, updatedAt, rows }) {
+  return csv([
     [
-      ['repository', 'number', 'state', 'title', 'created_at', 'updated_at', 'merged_at', 'url'],
-      ...prs.map((p) => [
-        p.repo,
-        p.number,
-        p.state,
-        p.title,
-        p.createdAt,
-        p.updatedAt,
-        p.mergedAt,
-        p.url,
-      ]),
-    ]
-      .map((row) => row.map(cell).join(','))
-      .join('\r\n') +
-    '\r\n'
-  );
+      'login',
+      'repository',
+      'merged_prs',
+      'contributor_status',
+      'latest_merge',
+      'latest_pr',
+      'contributors_url',
+      'lookup_started_at',
+    ],
+    ...rows.map((r) => [
+      login,
+      r.name,
+      r.count,
+      r.credit,
+      r.latest.mergedAt,
+      r.latest.url,
+      'https://github.com/' + r.name + '/graphs/contributors',
+      updatedAt,
+    ]),
+  ]);
 }

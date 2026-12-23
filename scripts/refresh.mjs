@@ -33,7 +33,8 @@ async function buildCard(login, request) {
       throw error;
     }
   }
-  const profile = await loadProfile(login, { fetchImpl, includeMetadata: false });
+  // The scheduled action has its own authenticated quota and needs no repo metadata.
+  const profile = await loadProfile(login, { fetchImpl, includeMetadata: false, listLimit: 50 });
   // The documented 500-PR sample is valid, a smaller partial result is not.
   if (failed || profile.limited || profile.prs.length !== Math.min(count, 500)) {
     throw new Error('GitHub returned incomplete data. The existing card has been preserved.');

@@ -11,9 +11,13 @@ const env = {
 const repo = '/repos/Example/example';
 const card = repo + '/contents/pr-footprints.svg';
 const metadata = { private: false, owner: { type: 'User' }, default_branch: 'profile' };
+const previousCard = Buffer.from(
+  '<svg><title id="title">PR Footprints for @Example</title></svg>',
+).toString('base64');
 
 function fixture(options = {}) {
   const writes = [];
+  const lists = [];
   let content = options.content;
   async function api(url, init) {
     assert.equal(url.origin, 'https://api.github.com');
@@ -43,19 +47,22 @@ function fixture(options = {}) {
       const items = Array.from({ length: Math.min(total - 100 * (page - 1), 100) }, (_, i) => ({
         number: (page - 1) * 100 + i + 1,
         user: { login: 'Example' },
-        repository_url: 'https://api.github.com/repos/owner/project',
+        repository_url:
+          'https://api.github.com/repos/owner/project' + (options.distinct ? i + 1 : ''),
         created_at: '2026-01-01T00:00:00Z',
-        pull_request: { merged_at: '2026-01-02T00:00:00Z' },
+        pull_request: { merged_at: new Date(Date.UTC(2026, 0, i + 2)).toISOString() },
       }));
       return Response.json({ items, total_count: total, incomplete_results: !!options.partial });
     }
-    if (url.pathname === '/repos/owner/project/contributors') {
+    if (/^\/repos\/owner\/project\d*\/contributors$/.test(url.pathname)) {
+      lists.push(url.pathname);
+      if (lists.length === options.failList) return new Response(null, { status: 503 });
       if (options.status) return new Response(null, { status: options.status });
       return Response.json([{ login: 'Example' }]);
     }
     assert.fail('Unexpected endpoint ' + url.pathname);
   }
-  return { writes, api };
+  return { writes, api, lists };
 }
 
 test('creates a card with a manual run and skips an identical scheduled update', async () => {
@@ -72,13 +79,32 @@ test('creates a card with a manual run and skips an identical scheduled update',
 });
 
 test('uses the previous blob SHA and does not retry over concurrent edits', async () => {
-  const content = Buffer.from(
-    '<svg><title id="title">PR Footprints for @Example</title></svg>',
-  ).toString('base64');
-  const { writes, api } = fixture({ content, conflict: true });
+  const { writes, api } = fixture({ content: previousCard, conflict: true });
   await assert.rejects(refresh(env, api), /409/);
   assert.equal(writes.length, 1);
   assert.equal(writes[0].sha, 'old-blob');
+});
+
+test('checks the 50 most recent projects and shows a lower bound', async () => {
+  const { api, writes, lists } = fixture({ total: 51, distinct: true });
+  await refresh(env, api);
+  assert.equal(lists.length, 50);
+  assert.equal(lists.includes('/repos/owner/project1/contributors'), false);
+  const svg = Buffer.from(writes[0].content, 'base64').toString();
+  assert.match(svg, /51 repositories\. Confirmed on at least 50 contributor lists/);
+  assert.match(svg, /≥/);
+});
+
+test('preserves the existing card when the ninth contributor request fails', async () => {
+  const { api, writes, lists } = fixture({
+    total: 9,
+    distinct: true,
+    failList: 9,
+    content: previousCard,
+  });
+  await assert.rejects(refresh(env, api), /incomplete data/);
+  assert.equal(lists.length, 9);
+  assert.equal(writes.length, 0);
 });
 
 test('never replaces other files or publishes from the wrong repository, ref or event', async () => {

@@ -628,6 +628,16 @@ progress::-webkit-progress-value {
 progress::-moz-progress-bar {
   background: #329c83;
 }
+#more-lists {
+  margin-top: 8px;
+  color: var(--green);
+  border: 1px solid var(--line);
+  font-size: 14px;
+}
+#projects-csv {
+  padding: 6px 0;
+  margin-top: 8px;
+}
 .locations {
   margin: 16px 0;
   padding: 0;
