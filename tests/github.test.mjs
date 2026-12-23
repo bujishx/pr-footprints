@@ -31,7 +31,10 @@ function fixture(items, options = {}) {
       });
     }
     if (url.pathname === '/search/issues') {
-      assert.equal(url.searchParams.get('q'), 'author:Example is:pr is:public -user:Example');
+      assert.equal(
+        url.searchParams.get('q').toLowerCase(),
+        'author:example is:pr is:public -user:example',
+      );
       const start = (Number(url.searchParams.get('page')) - 1) * 100;
       if (start && options.pageFailure) return new Response(null, { status: 429 });
       return Response.json({
@@ -63,7 +66,7 @@ test('fetches only public external PRs, orders by creation, groups by repository
     { name: 'Group/Other', stars: null, language: null, location: null, credit: 'unknown' },
     { name: 'Group/Project', stars: 23, language: 'Rust', location: '上海', credit: 'listed' },
   ]);
-  assert.equal(mock.calls.length, 5);
+  assert.equal(mock.calls.length, 4);
 });
 
 test('rejects invalid logins before reading the network', async () => {
@@ -94,7 +97,7 @@ test('returns PRs before checking contributor lists, skips metadata in card mode
   const profile = await loadProfile('example', {
     ...mock,
     onOverview(data) {
-      assert.deepEqual(mock.calls, ['/users/example', '/search/issues']);
+      assert.deepEqual(mock.calls, ['/search/issues']);
       overview = data;
     },
     includeMetadata: false,
@@ -103,7 +106,7 @@ test('returns PRs before checking contributor lists, skips metadata in card mode
   assert.deepEqual(overview.repos, []);
   assert.equal(profile.updatedAt, overview.updatedAt);
   assert.equal(profile.repos[0].credit, 'listed');
-  assert.equal(mock.calls.length, 3);
+  assert.equal(mock.calls.length, 2);
 });
 
 test('does not count duplicates, non-PRs, own repos, foreign hosts or other authors', async () => {
@@ -133,7 +136,7 @@ test('limits searches to 500 PRs and keeps partial results if later pages fail',
   assert.equal(profile.total, 509);
   assert.equal(profile.prs.length, 500);
   assert.equal(profile.incomplete, true);
-  assert.equal(mock.calls.length, 6);
+  assert.equal(mock.calls.length, 5);
   const partial = await loadProfile('example', fixture(items, { pageFailure: true }));
   assert.equal(partial.prs.length, 100);
   assert.equal(partial.incomplete, true);
@@ -184,7 +187,44 @@ test('surfaces account errors and stops optional requests at quota exhaustion', 
   const mock = fixture([pr(1)], { detail: () => new Response(null, { status: 429 }) });
   const profile = await loadProfile('example', mock);
   assert.equal(profile.repos[0].credit, 'unknown');
-  assert.equal(mock.calls.length, 3);
+  assert.equal(mock.calls.length, 2);
+});
+
+test('keeps PR results and author info when the separate repository quota runs out', async () => {
+  const item = pr(2);
+  item.user.avatar_url = 'https://avatars.githubusercontent.com/u/8';
+  const reset = Math.ceil(Date.now() / 1000) + 900;
+  const mock = fixture([item], {
+    detail: () =>
+      new Response(null, {
+        status: 403,
+        headers: { 'x-ratelimit-remaining': '0', 'x-ratelimit-reset': String(reset) },
+      }),
+  });
+  const data = await loadProfile('example', mock);
+  assert.equal(data.login, 'Example');
+  assert.equal(data.avatarUrl, item.user.avatar_url);
+  assert.deepEqual(mock.calls, ['/search/issues', '/repos/Group/Project/contributors']);
+  assert.equal(data.limited, true);
+  assert.equal(data.resetAt, new Date(reset * 1000).toISOString());
+  assert.equal(data.prs[0].state, 'merged');
+  assert.equal(data.repos[0].credit, 'unknown');
+});
+
+test('only falls back to querying the profile when no matching PR proves authorship', async () => {
+  const mock = fixture([]);
+  const empty = await loadProfile('example', mock);
+  assert.equal(empty.total, 0);
+  assert.deepEqual(mock.calls, ['/search/issues', '/users/example']);
+  await assert.rejects(
+    loadProfile('missing', {
+      fetchImpl: async (input) =>
+        input.includes('/search/issues')
+          ? Response.json({ items: [], total_count: 0 })
+          : new Response(null, { status: 404 }),
+    }),
+    /找不到/,
+  );
 });
 
 test('aborting a lookup during enrichment cannot return an outdated profile', async () => {

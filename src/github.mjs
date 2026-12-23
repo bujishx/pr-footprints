@@ -1,4 +1,5 @@
-// Only use public REST endpoints. No credentials, proxy or third-party lookup.
+// The browser uses public REST endpoints without credentials. The optional
+// profile action supplies its own fetch implementation for the same public data.
 const API = 'https://api.github.com';
 const LOGIN = /^[a-z0-9](?:[a-z0-9]|-(?=[a-z0-9])){0,38}$/i;
 const REPO_URL = /^https:\/\/api\.github\.com\/repos\/([a-z0-9-]+)\/([a-z0-9_.-]+)$/i;
@@ -29,6 +30,14 @@ function client(fetchImpl, signal, limits) {
       });
       if (response.status === 429 || response.status === 403) {
         limits.hit = true;
+        const reset = Number(response.headers.get('x-ratelimit-reset')) * 1000;
+        if (
+          response.headers.get('x-ratelimit-remaining') === '0' &&
+          reset > Date.now() &&
+          Number.isFinite(new Date(reset).getTime())
+        ) {
+          limits.resetAt = new Date(reset).toISOString();
+        }
         exhausted =
           response.status === 429 ||
           response.headers.get('x-ratelimit-remaining') === '0' ||
@@ -77,6 +86,7 @@ function parsePR(item, login) {
 async function search(get, login, onProgress) {
   const query = 'author:' + login + ' is:pr is:public -user:' + login;
   const seen = new Map();
+  let author;
   let total = 0;
   let incomplete = false;
   for (let page = 1; page <= MAX_PAGES; page++) {
@@ -103,12 +113,15 @@ async function search(get, login, onProgress) {
     if (data.incomplete_results || data.total_count !== total) incomplete = true;
     for (const item of data.items) {
       const pr = parsePR(item, login);
-      if (pr) seen.set(pr.url.toLowerCase(), pr);
+      if (pr) {
+        author ??= item.user;
+        seen.set(pr.url.toLowerCase(), pr);
+      }
     }
     if (page * 100 >= total || data.items.length < 100) break;
   }
   const prs = [...seen.values()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  return { total, incomplete: incomplete || total !== prs.length, prs };
+  return { author, total, incomplete: incomplete || total !== prs.length, prs };
 }
 
 async function creditFor(get, repo, login) {
@@ -189,11 +202,13 @@ export async function loadProfile(
   if (!name) throw new Error('请输入有效的 GitHub 用户名。');
   const limits = { hit: false };
   const get = client(fetchImpl, signal, limits);
-  onProgress?.('正在查找 GitHub 账号');
-  const user = await get('/users/' + name);
+  // Search has its own quota. A matching PR already supplies the public author.
+  // Only an empty result needs a separate lookup to distinguish a missing account.
+  const { author, ...result } = await search(get, name, onProgress);
+  signal?.throwIfAborted();
+  const user = author ?? (await get('/users/' + name));
   if (user?.login?.toLowerCase() !== name.toLowerCase())
     throw new Error('无法确认该 GitHub 用户。');
-  const result = await search(get, user.login, onProgress);
   signal?.throwIfAborted();
   const overview = {
     login: user.login,
@@ -206,5 +221,5 @@ export async function loadProfile(
   }
   const repos = await enrich(get, result.prs, user.login, onProgress, signal, includeMetadata);
   signal?.throwIfAborted();
-  return { ...overview, limited: limits.hit, repos };
+  return { ...overview, limited: limits.hit, resetAt: limits.resetAt, repos };
 }

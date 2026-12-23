@@ -180,9 +180,12 @@ function sidebar() {
 }
 
 function warning() {
-  return profile.limited
-    ? `<div class="notice">${t('GitHub 暂时限制了请求。部分名单、Star 或地区未能核对，未核实的项目不算作未入榜。', 'GitHub limited some requests. Contributor counts, stars or locations may be incomplete. Unverified repositories remain unknown.')}</div>`
+  if (!profile.limited) return '';
+  const reset = profile.resetAt && new Date(profile.resetAt).toLocaleTimeString(t('zh-CN', 'en'));
+  const retry = reset
+    ? t(' 本地时间 ' + reset + ' 后可重试。', ' Try again after ' + reset + ' local time.')
     : '';
+  return `<div class="notice">${t('GitHub 暂时限制了请求。仍可下载已读取的 PR，未核实的名单不计作未入榜。', 'GitHub limited some requests. You can still export the PRs shown. Unverified listings remain unknown.')}${esc(retry)}</div>`;
 }
 
 function statistics() {
