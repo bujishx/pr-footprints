@@ -146,7 +146,10 @@ function render() {
     [s.total, t('外部 PR', 'External PRs')],
     [s.merged, t('已合并 PR', 'Merged PRs')],
     [s.projects, t('合并项目', 'Merged into')],
-    [s.listed, t('已进贡献者名单', 'Contributor lists')],
+    [
+      s.verified === s.projects ? s.listed : s.verified ? '≥ ' + s.listed : '—',
+      t('已进贡献者名单', 'Contributor lists'),
+    ],
   ];
   const stamp = new Date(s.updatedAt).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
   const source = sample ? t('示例快照', 'Sample') : t('查询时间', 'Fetched');
@@ -163,6 +166,7 @@ function render() {
       <button id="card" aria-label="${t('生成贡献卡片', 'Create profile card')}">${icon('card')}<span class="wide">${t('生成贡献卡片', 'Profile card')}</span></button></div></div>
       <div class="stats">${metrics.map(([v, k]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('')}</div></section>
       ${s.incomplete ? `<div class="notice">${t('仅统计本次读取的 ' + s.total + ' 条 PR。搜索匹配 ' + profile.total + ' 条，可能受分页、索引或额度限制。', 'Partial results. Showing ' + s.total + ' fetched PRs of ' + profile.total + ' search matches. Pagination, indexing or API limits may apply.')}</div>` : ''}
+      ${profile.limited ? `<div class="notice">${t('GitHub 暂时限制了请求。部分名单、Star 或地区未能核对，未核实的项目不算作未入榜。', 'GitHub limited some requests. Contributor counts, stars or locations may be incomplete. Unverified repositories remain unknown.')}</div>` : ''}
       <div class="columns"><section class="panel list">
       <div class="panel-title"><div class="tabs">
       <button id="projects">${t('合并项目', 'Projects')}<span>${s.projects}</span></button>
@@ -373,7 +377,7 @@ async function search(value) {
             },
           });
     if (req !== currentRequest || req.signal.aborted) return;
-    if (!hit || hit.data !== data) cache.set(key, { data, at: Date.now() });
+    if (!data.limited && (!hit || hit.data !== data)) cache.set(key, { data, at: Date.now() });
     if (cache.size > 12) cache.delete(cache.keys().next().value);
     display(data, false);
     history.replaceState(null, '', shareURL());

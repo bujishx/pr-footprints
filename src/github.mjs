@@ -5,7 +5,7 @@ const REPO_URL = /^https:\/\/api\.github\.com\/repos\/([a-z0-9-]+)\/([a-z0-9_.-]
 const MAX_PAGES = 5;
 const DETAIL_LIMIT = 8;
 
-function client(fetchImpl, signal) {
+function client(fetchImpl, signal, limits) {
   let exhausted = false;
   return async (path) => {
     signal?.throwIfAborted();
@@ -19,6 +19,7 @@ function client(fetchImpl, signal) {
         headers: { Accept: 'application/vnd.github+json' },
       });
       if (response.status === 429 || response.status === 403) {
+        limits.hit = true;
         exhausted =
           response.status === 429 ||
           response.headers.get('x-ratelimit-remaining') === '0' ||
@@ -135,28 +136,37 @@ async function enrich(get, prs, login, onProgress, signal) {
     .filter((pr) => pr.mergedAt)
     .sort((a, b) => b.mergedAt.localeCompare(a.mergedAt));
   const queue = [...new Set(merged.map((pr) => pr.repo.toLowerCase()))].slice(0, DETAIL_LIMIT);
-  const owners = new Map();
-  let completed = 0;
-  const count = queue.length;
-  // At most three simultaneous requests and 32 optional calls per profile.
-  async function worker() {
-    while (queue.length) {
-      const repo = repos.get(queue.shift());
-      const owner = repo.name.split('/')[0].toLowerCase();
-      const info = await get('/repos/' + repo.name).catch(unavailable);
-      if (info) {
-        repo.stars = info.stargazers_count ?? null;
-        repo.language = info.language ?? null;
+  // Spend the available request budget on evidence of contribution first.
+  const selected = queue.map((id) => repos.get(id));
+  async function batch(rows, visit) {
+    const pending = [...rows];
+    async function worker() {
+      while (pending.length) {
+        signal?.throwIfAborted();
+        await visit(pending.shift());
       }
-      repo.credit = (await creditFor(get, repo.name, login).catch(unavailable)) ?? 'unknown';
-      if (!owners.has(owner)) owners.set(owner, get('/users/' + owner).catch(unavailable));
-      const profile = await owners.get(owner);
-      signal?.throwIfAborted();
-      repo.location = profile?.location?.trim() || null;
-      onProgress?.('正在核对已合并项目 ' + ++completed + ' / ' + count);
     }
+    await Promise.all([worker(), worker(), worker()]);
   }
-  await Promise.all([worker(), worker(), worker()]);
+  let completed = 0;
+  await batch(selected, async (repo) => {
+    repo.credit = (await creditFor(get, repo.name, login).catch(unavailable)) ?? 'unknown';
+    onProgress?.('正在核对已合并项目 ' + ++completed + ' / ' + selected.length);
+  });
+  await batch(selected, async (repo) => {
+    const info = await get('/repos/' + repo.name).catch(unavailable);
+    repo.stars = info?.stargazers_count ?? null;
+    repo.language = info?.language ?? null;
+  });
+  const ownerOf = (repo) => repo.name.split('/')[0].toLowerCase();
+  const owners = new Set(selected.map(ownerOf));
+  if (owners.size) onProgress?.('正在读取公开地区');
+  await batch(owners, async (owner) => {
+    const profile = await get('/users/' + owner).catch(unavailable);
+    for (const repo of selected) {
+      if (ownerOf(repo) === owner) repo.location = profile?.location?.trim() || null;
+    }
+  });
   return [...repos.values()];
 }
 
@@ -166,7 +176,8 @@ export async function loadProfile(
 ) {
   const name = typeof login === 'string' ? login.trim().replace(/^@/, '') : '';
   if (!LOGIN.test(name)) throw new Error('请输入有效的 GitHub 用户名。');
-  const get = client(fetchImpl, signal);
+  const limits = { hit: false };
+  const get = client(fetchImpl, signal, limits);
   onProgress?.('正在查找 GitHub 账号');
   const user = await get('/users/' + name);
   if (user?.login?.toLowerCase() !== name.toLowerCase())
@@ -180,6 +191,7 @@ export async function loadProfile(
     avatarUrl: user.avatar_url,
     updatedAt: new Date().toISOString(),
     ...result,
+    limited: limits.hit,
     repos,
   };
 }

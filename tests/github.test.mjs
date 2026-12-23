@@ -167,3 +167,20 @@ test('aborting a lookup during enrichment cannot return an outdated profile', as
     name: 'AbortError',
   });
 });
+
+test('checks every selected contributor list before spending quota on optional details', async () => {
+  const mock = fixture(
+    Array.from({ length: 6 }, (_, i) => pr(i + 1, 'Org/repo' + i)),
+    {
+      detail(url) {
+        return url.pathname.endsWith('/contributors')
+          ? Response.json([{ login: 'example' }])
+          : new Response(null, { status: 429 });
+      },
+    },
+  );
+  const profile = await loadProfile('example', mock);
+  assert.equal(profile.limited, true);
+  assert.equal(profile.repos.filter((repo) => repo.credit === 'listed').length, 6);
+  assert.ok(profile.repos.every((repo) => repo.stars === null));
+});
