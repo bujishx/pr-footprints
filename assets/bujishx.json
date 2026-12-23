@@ -1,10 +1,20 @@
 {
   "login": "bujishx",
   "avatarUrl": "https://avatars.githubusercontent.com/u/47499248?u=7b4e78bd596ca7f636b1daa1750dd8d8f45ece0c&v=4",
-  "updatedAt": "2026-12-23T06:20:55Z",
-  "total": 40,
+  "updatedAt": "2026-12-23T08:27:15Z",
+  "total": 41,
   "incomplete": false,
   "prs": [
+    {
+      "repo": "dhyeythumar/awesome-readme-tools",
+      "number": 66,
+      "title": "Add PR Footprints to Statistical Tools (Widgets)",
+      "url": "https://github.com/dhyeythumar/awesome-readme-tools/pull/66",
+      "state": "open",
+      "createdAt": "2026-12-23T06:36:26Z",
+      "updatedAt": "2026-12-23T06:36:26Z",
+      "mergedAt": null
+    },
     {
       "repo": "abhisheknaiidu/awesome-github-profile-readme",
       "number": 1970,
@@ -408,8 +418,15 @@
   ],
   "repos": [
     {
+      "name": "dhyeythumar/awesome-readme-tools",
+      "stars": 281,
+      "language": null,
+      "credit": "unknown",
+      "location": "Mumbai, India"
+    },
+    {
       "name": "abhisheknaiidu/awesome-github-profile-readme",
-      "stars": 31894,
+      "stars": 31897,
       "language": null,
       "credit": "unknown",
       "location": "london"
@@ -423,28 +440,28 @@
     },
     {
       "name": "Usagi-org/ai-goofish-monitor",
-      "stars": 22730,
+      "stars": 22748,
       "language": "Python",
       "credit": "unknown",
       "location": "China"
     },
     {
       "name": "fancyboi999/goofish-cli",
-      "stars": 604,
+      "stars": 605,
       "language": "Python",
       "credit": "listed",
       "location": null
     },
     {
       "name": "GuDong2003/xianyu-auto-reply-fix",
-      "stars": 3247,
+      "stars": 3249,
       "language": "Python",
       "credit": "listed",
       "location": null
     },
     {
       "name": "Christ9038/Ydisks-Xianyu-Helper",
-      "stars": 2972,
+      "stars": 2989,
       "language": "Go",
       "credit": "unknown",
       "location": "Beijing"
@@ -458,7 +475,7 @@
     },
     {
       "name": "chemmhi/FishAgent",
-      "stars": 765,
+      "stars": 767,
       "language": "TypeScript",
       "credit": "unknown",
       "location": "Tianjin"
@@ -486,28 +503,28 @@
     },
     {
       "name": "meka-im/google-trends-for-agent",
-      "stars": 806,
+      "stars": 810,
       "language": "TypeScript",
       "credit": "listed",
       "location": null
     },
     {
       "name": "azakhary/humanoit",
-      "stars": 6932,
+      "stars": 6969,
       "language": "JavaScript",
       "credit": "unknown",
       "location": null
     },
     {
       "name": "shanselman/gputaskman",
-      "stars": 4175,
+      "stars": 4178,
       "language": "Python",
       "credit": "unknown",
       "location": "Portland, OR"
     },
     {
       "name": "StanislavV01/pdfctx",
-      "stars": 1115,
+      "stars": 1125,
       "language": "Python",
       "credit": "unknown",
       "location": "Warsaw "
@@ -521,14 +538,14 @@
     },
     {
       "name": "MobAI-App/simslim",
-      "stars": 5111,
+      "stars": 5112,
       "language": "Go",
       "credit": "unknown",
       "location": null
     },
     {
       "name": "NandhaKishorM/laya",
-      "stars": 36481,
+      "stars": 36485,
       "language": "Python",
       "credit": "listed",
       "location": null
@@ -556,7 +573,7 @@
     },
     {
       "name": "andrewyng/openworker",
-      "stars": 24148,
+      "stars": 24154,
       "language": "Rust",
       "credit": "unknown",
       "location": null
@@ -577,21 +594,21 @@
     },
     {
       "name": "tirth8205/code-review-graph",
-      "stars": 33260,
+      "stars": 33263,
       "language": "Python",
       "credit": "unknown",
       "location": "London"
     },
     {
       "name": "Thysrael/Horizon",
-      "stars": 16171,
+      "stars": 16181,
       "language": "Python",
       "credit": "listed",
       "location": null
     },
     {
       "name": "guohuiyuan/go-music-dl",
-      "stars": 7714,
+      "stars": 7720,
       "language": "Go",
       "credit": "listed",
       "location": null
@@ -612,52 +629,157 @@
     },
     {
       "name": "KittenML/KittenTTS",
-      "stars": 17320,
+      "stars": 17321,
       "language": "Python",
       "credit": "unknown",
       "location": null
     },
     {
       "name": "Ray-lea/Argus",
-      "stars": 33329,
+      "stars": 33519,
       "language": "Rust",
       "credit": "unknown",
       "location": null
     },
     {
       "name": "langgenius/dify",
-      "stars": 163567,
+      "stars": 163574,
       "language": "Python",
       "credit": "unknown",
       "location": null
     },
     {
       "name": "openai/whisper",
-      "stars": 115372,
+      "stars": 115375,
       "language": "Python",
       "credit": "unknown",
       "location": null
     },
     {
       "name": "anomalyco/opencode",
-      "stars": 235430,
+      "stars": 235446,
       "language": "Rust",
       "credit": "unknown",
       "location": null
     },
     {
       "name": "openai/openai-cookbook",
-      "stars": 78649,
+      "stars": 78653,
       "language": "Jupyter Notebook",
       "credit": "unknown",
       "location": null
     },
     {
       "name": "ollama/ollama",
-      "stars": 191114,
+      "stars": 191128,
       "language": "Go",
       "credit": "unknown",
       "location": null
     }
-  ]
+  ],
+  "releaseSample": {
+    "checkedAt": "2026-12-23T08:27:56.719Z",
+    "matches": {
+      "https://github.com/fancyboi999/goofish-cli/pull/93": {
+        "status": "confirmed",
+        "reason": "match",
+        "tag": "v0.12.6",
+        "publishedAt": "2026-12-23T03:40:17Z",
+        "releaseUrl": "https://github.com/fancyboi999/goofish-cli/releases/tag/v0.12.6",
+        "commit": "ecd3c8533c1e033a64b89d4057c1a1defabcd52e",
+        "compareUrl": "https://github.com/fancyboi999/goofish-cli/compare/ecd3c8533c1e033a64b89d4057c1a1defabcd52e...refs/tags/v0.12.6",
+        "mentioned": true
+      },
+      "https://github.com/GuDong2003/xianyu-auto-reply-fix/pull/182": {
+        "status": "waiting",
+        "reason": "no-new-release",
+        "tag": "v2.2.1",
+        "publishedAt": "2026-12-21T08:35:22Z",
+        "releaseUrl": "https://github.com/GuDong2003/xianyu-auto-reply-fix/releases/tag/v2.2.1",
+        "commit": null,
+        "compareUrl": null,
+        "mentioned": false
+      },
+      "https://github.com/fastfetch-cli/fastfetch/pull/2867": {
+        "status": "waiting",
+        "reason": "no-new-release",
+        "tag": "2.73.1",
+        "publishedAt": "2026-12-19T14:30:40Z",
+        "releaseUrl": "https://github.com/fastfetch-cli/fastfetch/releases/tag/2.73.1",
+        "commit": null,
+        "compareUrl": null,
+        "mentioned": false
+      },
+      "https://github.com/meka-im/google-trends-for-agent/pull/91": {
+        "status": "confirmed",
+        "reason": "match",
+        "tag": "v0.2.72",
+        "publishedAt": "2026-12-23T05:43:42Z",
+        "releaseUrl": "https://github.com/meka-im/google-trends-for-agent/releases/tag/v0.2.72",
+        "commit": "eec461b1a50ab090340fea159be04461861fcaf8",
+        "compareUrl": "https://github.com/meka-im/google-trends-for-agent/compare/eec461b1a50ab090340fea159be04461861fcaf8...refs/tags/v0.2.72",
+        "mentioned": true
+      },
+      "https://github.com/PVRLabs/statlite/pull/47": {
+        "status": "waiting",
+        "reason": "no-new-release",
+        "tag": "v0.11.2",
+        "publishedAt": "2026-12-23T00:10:24Z",
+        "releaseUrl": "https://github.com/PVRLabs/statlite/releases/tag/v0.11.2",
+        "commit": null,
+        "compareUrl": null,
+        "mentioned": false
+      },
+      "https://github.com/NandhaKishorM/laya/pull/1755": {
+        "status": "waiting",
+        "reason": "no-new-release",
+        "tag": "v0.6.0",
+        "publishedAt": "2026-12-09T20:50:16Z",
+        "releaseUrl": "https://github.com/NandhaKishorM/laya/releases/tag/v0.6.0",
+        "commit": null,
+        "compareUrl": null,
+        "mentioned": false
+      },
+      "https://github.com/Thysrael/Horizon/pull/300": {
+        "status": "waiting",
+        "reason": "no-releases",
+        "tag": null,
+        "publishedAt": null,
+        "releaseUrl": null,
+        "commit": null,
+        "compareUrl": null,
+        "mentioned": false
+      },
+      "https://github.com/wader/fq/pull/1502": {
+        "status": "waiting",
+        "reason": "no-new-release",
+        "tag": "v0.18.0",
+        "publishedAt": "2026-08-25T17:54:58Z",
+        "releaseUrl": "https://github.com/wader/fq/releases/tag/v0.18.0",
+        "commit": null,
+        "compareUrl": null,
+        "mentioned": false
+      },
+      "https://github.com/guohuiyuan/go-music-dl/pull/319": {
+        "status": "waiting",
+        "reason": "no-new-release",
+        "tag": "v1.1.11",
+        "publishedAt": "2026-12-19T10:28:54Z",
+        "releaseUrl": "https://github.com/guohuiyuan/go-music-dl/releases/tag/v1.1.11",
+        "commit": null,
+        "compareUrl": null,
+        "mentioned": false
+      },
+      "https://github.com/fastfetch-cli/fastfetch/pull/2860": {
+        "status": "waiting",
+        "reason": "no-new-release",
+        "tag": "2.73.1",
+        "publishedAt": "2026-12-19T14:30:40Z",
+        "releaseUrl": "https://github.com/fastfetch-cli/fastfetch/releases/tag/2.73.1",
+        "commit": null,
+        "compareUrl": null,
+        "mentioned": false
+      }
+    }
+  }
 }

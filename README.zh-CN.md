@@ -1,10 +1,22 @@
 # PR Footprints · GitHub 贡献足迹
 
-**PR 已经合并了，贡献者名单里能找到我吗？** 输入 GitHub 用户名或粘贴个人主页链接，分别查看合并记录和名单核对结果。
+**我的修复进了哪个正式版？** 输入 GitHub 用户名，查看外部 PR、合并记录和贡献者名单，还能沿着合并提交找到对应的版本标签。
 
-[**查询我的贡献 →**](https://bujishx.github.io/pr-footprints/?lang=zh) · [English](README.md) · [反馈问题](https://github.com/bujishx/pr-footprints/issues)
+[**查询我的贡献 →**](https://bujishx.github.io/pr-footprints/?lang=zh) · [**看两个真实案例**](https://bujishx.github.io/pr-footprints/?lang=zh&view=releases) · [English](README.md) · [反馈问题](https://github.com/bujishx/pr-footprints/issues)
 
 [![bujishx 的个人主页贡献卡片](assets/sample.svg)](https://bujishx.github.io/pr-footprints/?lang=zh)
+
+## 从 PR 查到正式版
+
+[goofish-cli #93](https://github.com/fancyboi999/goofish-cli/pull/93) 修复了商品标题带竖线时 Markdown 表格错位的问题。[v0.12.6](https://github.com/fancyboi999/goofish-cli/releases/tag/v0.12.6) 的发布说明提到了这次修复。点开[提交对比](https://github.com/fancyboi999/goofish-cli/compare/ecd3c8533c1e033a64b89d4057c1a1defabcd52e...refs/tags/v0.12.6)，还可以核对版本标签的提交历史。
+
+1. 查询自己的用户名，打开「版本追踪」，按仓库、标题或编号筛选。
+2. 单独查一个 PR，也可以每批查 3 条。可以随时停止。导出 Markdown 时只包含已确认的 PR、版本和提交对比链接。
+3. 查询由你手动发起。每条 PR 最多请求 5 次，从最近 20 条 GitHub Releases 中选取合并后发布的正式版，最多核对 3 个标签。首页示例附带有时间标记的快照。
+
+「版本已确认」表示标签历史包含合并提交。发布说明是否提及会单独标出。查到的版本可能晚于首个收录版本。后续回滚、实际部署、换了提交编号的移植和其他渠道发布的安装包需要另行确认。
+
+[![版本追踪界面与提交证据](assets/releases.png)](https://bujishx.github.io/pr-footprints/?lang=zh&view=releases)
 
 ## 第一次使用
 

@@ -2,6 +2,7 @@ import { checkMoreLists, loadProfile, MORE_LISTS, parseLogin } from './github.mj
 import { actionCommit, asPNG, markdown, queryURL, workflow } from './share.mjs';
 import { summarize, exportCSV, exportProjects } from './stats.mjs';
 import { renderCard } from './card.mjs';
+import { createReleaseView } from './release-view.mjs';
 
 const $ = (selector) => document.querySelector(selector);
 const params = new URLSearchParams(location.search);
@@ -36,6 +37,7 @@ const icons = {
 const icon = (name) =>
   `<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${icons[name]}</svg>`;
 let profile, summary, currentRequest, sample, tab, page, exactRepo;
+let releaseView;
 const cache = new Map();
 
 function download(text, name, type) {
@@ -62,7 +64,8 @@ async function copy(field, feedback) {
 }
 
 function shareURL() {
-  return queryURL(location.href, profile.login, english);
+  const url = queryURL(location.href, profile.login, english);
+  return tab === 'releases' ? url + '&view=releases' : url;
 }
 
 function bindPNG(svg, login) {
@@ -226,11 +229,13 @@ function render() {
       <div class="columns"><section class="panel list">
       <div class="panel-title"><div class="tabs">
       <button id="projects">${t('合并项目', 'Projects')}<span>${s.projects}</span></button>
-      <button id="prs">${t('PR 记录', 'PRs')}<span>${s.total}</span></button></div>
+      <button id="prs">${t('PR 记录', 'PRs')}<span>${s.total}</span></button>
+      <button id="releases">${t('版本追踪', 'Releases')}</button></div>
       <button class="export" id="csv">${icon('download')}<span class="wide">${t('全部记录', 'All PRs')}</span> CSV</button></div>
+      <div id="release-view" hidden></div><div id="standard-view">
       <div class="filters"><input type="search" id="filter"><select id="state"></select></div>
       <div id="rows" class="rows"></div>
-      <div class="paging"><span id="count" aria-live="polite"></span><div><button id="prev">${t('上一页', 'Prev')}</button><button id="next">${t('下一页', 'Next')}</button></div></div></section>
+      <div class="paging"><span id="count" aria-live="polite"></span><div><button id="prev">${t('上一页', 'Prev')}</button><button id="next">${t('下一页', 'Next')}</button></div></div></div></section>
       <aside></aside></div>`;
   renderSidebar();
   if (sample) $('#reload').onclick = () => search(profile.login);
@@ -245,6 +250,7 @@ function render() {
     download(exportCSV(profile.prs), s.login + '-prs.csv', 'text/csv;charset=utf-8');
   $('#projects').onclick = () => changeTab('projects');
   $('#prs').onclick = () => changeTab('prs');
+  $('#releases').onclick = () => changeTab('releases');
   $('#filter').oninput = () => {
     exactRepo = '';
     page = 0;
@@ -270,8 +276,19 @@ function changeTab(name, repo = '') {
   tab = name;
   page = 0;
   const projects = name === 'projects';
-  $('#projects').setAttribute('aria-pressed', projects);
-  $('#prs').setAttribute('aria-pressed', !projects);
+  for (const id of ['projects', 'prs', 'releases']) {
+    $('#' + id).setAttribute('aria-pressed', name === id);
+  }
+  const releases = name === 'releases';
+  $('#standard-view').hidden = releases;
+  $('#release-view').hidden = !releases;
+  $('#csv').hidden = releases;
+  const url = new URL(location.href);
+  if (releases) url.searchParams.set('view', 'releases');
+  else url.searchParams.delete('view');
+  history.replaceState(null, '', url.href);
+  if (releases) return releaseView.mount();
+  releaseView.stop();
   const label = projects
     ? t('搜索项目', 'Find a repository')
     : t('搜索仓库、标题或编号', 'Find a repository, title or #');
@@ -346,8 +363,8 @@ function translate() {
   document.documentElement.lang = t('zh-CN', 'en');
   $('h1').textContent = t('GitHub 贡献足迹', 'GitHub contribution footprint');
   $('#subtitle').textContent = t(
-    '查看哪些项目合并了你的 PR，核对贡献者名单，生成主页卡片。无需登录。',
-    'See who merged your PRs, check contributor lists and make a README card. No sign-in.',
+    '查看合并记录、贡献者名单和收录你代码的正式版，生成主页卡片。无需登录。',
+    'Trace your PRs from merge to release. Check contributor lists and make a README card. No sign-in.',
   );
   $('#help').textContent = t('数据说明', 'About');
   $('#lang').textContent = t('EN', '中文');
@@ -437,7 +454,9 @@ function display(data, isSample, initialValue) {
   profile = data;
   sample = isSample;
   summary = summarize(data);
-  tab = null;
+  releaseView?.dispose();
+  releaseView = createReleaseView(data, { t, esc, modal, copy });
+  tab = new URL(location.href).searchParams.get('view') === 'releases' ? 'releases' : null;
   if ($('#login').value === initialValue) $('#login').value = isSample ? '' : profile.login;
   render();
 }
@@ -454,7 +473,11 @@ async function demo() {
     const data = await response.json();
     if (currentRequest !== req) return;
     display(data, true, initialValue);
-    history.replaceState(null, '', english ? '?lang=en' : '?lang=zh');
+    history.replaceState(
+      null,
+      '',
+      (english ? '?lang=en' : '?lang=zh') + (tab === 'releases' ? '&view=releases' : ''),
+    );
   } catch {
     if (!req.signal.aborted)
       inform(t('示例加载失败，请直接查询用户名。', 'Example unavailable. Try a username.'));
@@ -464,6 +487,7 @@ async function demo() {
 }
 
 async function search(value) {
+  releaseView?.stop();
   currentRequest?.abort();
   const req = (currentRequest = new AbortController());
   setBusy(true);

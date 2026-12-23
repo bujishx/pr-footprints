@@ -1,10 +1,22 @@
 # PR Footprints
 
-**Where did your PRs land?** See which projects merged your pull requests and which ones list you as a contributor. Put both counts on your GitHub profile.
+**Did my fix make it into a release?** Follow a public pull request from merge to a stable GitHub release. Check contributor lists and turn the results into a weekly profile card.
 
-[**Try it with your username →**](https://bujishx.github.io/pr-footprints/?lang=en) · [中文说明](README.zh-CN.md) · [Weekly card](#weekly-card) · [Report an issue](https://github.com/bujishx/pr-footprints/issues)
+[**Try it with your username →**](https://bujishx.github.io/pr-footprints/?lang=en) · [**See two verified releases**](https://bujishx.github.io/pr-footprints/?lang=en&view=releases) · [中文说明](README.zh-CN.md) · [Weekly card](#weekly-card) · [Report an issue](https://github.com/bujishx/pr-footprints/issues)
 
 [![Example profile card for bujishx showing external PRs, merged projects and contributor listings](assets/sample.svg)](https://bujishx.github.io/pr-footprints/?lang=en)
+
+## Follow a fix into a release
+
+[goofish-cli #93](https://github.com/fancyboi999/goofish-cli/pull/93) fixed broken Markdown tables. The [v0.12.6 release](https://github.com/fancyboi999/goofish-cli/releases/tag/v0.12.6) mentions the fix. [Compare the merge with the tag](https://github.com/fancyboi999/goofish-cli/compare/ecd3c8533c1e033a64b89d4057c1a1defabcd52e...refs/tags/v0.12.6) to verify it yourself.
+
+[![Release tracker with two confirmed PRs, tags, release notes and comparison links](assets/releases.png)](https://bujishx.github.io/pr-footprints/?lang=en&view=releases)
+
+1. Search for your username and choose **Releases**. Filter by repository, PR number or title.
+2. Check one PR or up to three at a time. You can stop between requests. **Export confirmed** gives you Markdown links to each PR, release and commit comparison.
+3. Each check reads the 20 most recent GitHub Releases and samples up to three stable tags published since the merge. It makes up to five public API calls per PR. Checks only start on request. The example ships with a dated snapshot.
+
+**Confirmed** means the tag history includes the merge commit. Release notes are a separate signal. A match may not be the earliest release and cannot establish whether a change was reverted or deployed. A backport with a different commit, a package registry release or a project with no GitHub Releases can remain unverified.
 
 ## Check your contributions
 
