@@ -27,6 +27,12 @@ test('labels a sample and uses a UTC date even across midnight', () => {
   assert.match(svg, /Sample of public external PRs · Updated 2026-08-31 UTC/);
 });
 
+test('distinguishes a verified zero, an unknown and a lower bound', () => {
+  assert.match(renderCard({ ...data, listed: 0, verified: 8 }), /x="396" y="151">0</);
+  assert.match(renderCard({ ...data, listed: 0, verified: 0 }), /x="396" y="151">—</);
+  assert.match(renderCard({ ...data, verified: 7 }), /≥/);
+});
+
 test('renders empty counts and the longest GitHub handle', () => {
   const svg = renderCard({
     ...data,

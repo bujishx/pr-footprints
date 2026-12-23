@@ -9,7 +9,16 @@ function xmlText(value) {
 }
 
 /** Pass the number of PRs actually examined as total, including for partial results. */
-export function renderCard({ login, updatedAt, total, merged, projects, listed, incomplete }) {
+export function renderCard({
+  login,
+  updatedAt,
+  total,
+  merged,
+  projects,
+  listed,
+  verified,
+  incomplete,
+}) {
   if (
     typeof login !== 'string' ||
     !login.trim() ||
@@ -30,6 +39,12 @@ export function renderCard({ login, updatedAt, total, merged, projects, listed, 
   const name = xmlText(login);
   const date = new Date(updatedAt).toISOString().slice(0, 10);
   const scope = incomplete ? 'Sample of public external PRs' : 'Public external PRs';
+  const count =
+    verified === projects
+      ? listed
+      : verified === 0
+        ? '—'
+        : `<tspan font-size="23" font-weight="normal">≥</tspan><tspan dx="4">${listed}</tspan>`;
   // Allow for a 39-character login in a system monospace font.
   const size = Math.min(39, Math.floor(820 / (login.length + 1)));
 
@@ -66,7 +81,7 @@ export function renderCard({ login, updatedAt, total, merged, projects, listed, 
       <g fill="#98e9cb" font-size="36" font-weight="bold">
         <text x="36" y="151">${merged}<tspan dx="7" fill="#bfdbde" font-size="22" font-weight="normal">/ ${total}</tspan></text>
         <text x="214" y="151">${projects}</text>
-        <text x="396" y="151"><tspan font-size="23" font-weight="normal">≥</tspan><tspan dx="4">${listed}</tspan></text>
+        <text x="396" y="151">${count}</text>
       </g>
       <path d="M190 122v56m182-56v56" stroke="#87c6c0" stroke-opacity=".3"/>
       <g fill="#e6f1f2" font-size="16">

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadProfile } from '../src/github.mjs';
+import { loadProfile, parseLogin } from '../src/github.mjs';
 
 function pr(number, repo = 'Group/Project', state = 'merged') {
   const date = new Date(Date.UTC(2025, 0, number)).toISOString();
@@ -72,6 +72,38 @@ test('rejects invalid logins before reading the network', async () => {
     await assert.rejects(loadProfile(login, mock), /用户名/);
   }
   assert.equal(mock.calls.length, 0);
+});
+
+test('accepts pasted GitHub profile URLs without accepting repos or unrelated sites', () => {
+  assert.equal(parseLogin(' https://github.com/Example/?tab=repositories '), 'Example');
+  assert.equal(parseLogin('@code-writer'), 'code-writer');
+  for (const value of [
+    'https://github.com/org/repo',
+    'https://github.com.evil.test/me',
+    'https://github.com/@abc',
+    'https://github.com/a--b',
+    'https://user@github.com/a',
+  ]) {
+    assert.equal(parseLogin(value), '');
+  }
+});
+
+test('returns PRs before checking contributor lists, skips metadata in card mode', async () => {
+  const mock = fixture([pr(1)]);
+  let overview;
+  const profile = await loadProfile('example', {
+    ...mock,
+    onOverview(data) {
+      assert.deepEqual(mock.calls, ['/users/example', '/search/issues']);
+      overview = data;
+    },
+    includeMetadata: false,
+  });
+  assert.equal(overview.prs.length, 1);
+  assert.deepEqual(overview.repos, []);
+  assert.equal(profile.updatedAt, overview.updatedAt);
+  assert.equal(profile.repos[0].credit, 'listed');
+  assert.equal(mock.calls.length, 3);
 });
 
 test('does not count duplicates, non-PRs, own repos, foreign hosts or other authors', async () => {

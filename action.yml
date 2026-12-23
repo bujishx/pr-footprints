@@ -1,0 +1,14 @@
+name: PR Footprints
+description: Refresh the public pull request card in your GitHub profile repository
+author: bujishx
+branding:
+  icon: map
+  color: green
+runs:
+  using: composite
+  steps:
+    - name: Refresh pr-footprints.svg
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      run: node "$GITHUB_ACTION_PATH/scripts/refresh.mjs"

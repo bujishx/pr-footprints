@@ -12,6 +12,6 @@ if (!login) {
   const profile =
     login === '--sample'
       ? JSON.parse(await readFile(new URL('../assets/bujishx.json', import.meta.url), 'utf8'))
-      : await loadProfile(login);
+      : await loadProfile(login, { includeMetadata: false });
   process.stdout.write(renderCard(summarize(profile)).trimEnd() + '\n');
 }

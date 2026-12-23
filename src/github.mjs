@@ -5,6 +5,15 @@ const REPO_URL = /^https:\/\/api\.github\.com\/repos\/([a-z0-9-]+)\/([a-z0-9_.-]
 const MAX_PAGES = 5;
 const DETAIL_LIMIT = 8;
 
+export function parseLogin(input) {
+  if (typeof input !== 'string') return '';
+  const value = input.trim();
+  const name =
+    value.match(/^https:\/\/(?:www\.)?github\.com\/([\w-]+)\/?(?:[?#].*)?$/i)?.[1] ??
+    value.replace(/^@/, '');
+  return LOGIN.test(name) ? name : '';
+}
+
 function client(fetchImpl, signal, limits) {
   let exhausted = false;
   return async (path) => {
@@ -114,7 +123,7 @@ async function creditFor(get, repo, login) {
   return 'unknown';
 }
 
-async function enrich(get, prs, login, onProgress, signal) {
+async function enrich(get, prs, login, onProgress, signal, includeMetadata) {
   // A single unavailable repository should never discard the rest of the report.
   function unavailable() {
     signal?.throwIfAborted();
@@ -153,6 +162,8 @@ async function enrich(get, prs, login, onProgress, signal) {
     repo.credit = (await creditFor(get, repo.name, login).catch(unavailable)) ?? 'unknown';
     onProgress?.('正在核对已合并项目 ' + ++completed + ' / ' + selected.length);
   });
+  if (!includeMetadata) return [...repos.values()];
+  if (selected.length) onProgress?.('正在读取仓库详情');
   await batch(selected, async (repo) => {
     const info = await get('/repos/' + repo.name).catch(unavailable);
     repo.stars = info?.stargazers_count ?? null;
@@ -172,10 +183,10 @@ async function enrich(get, prs, login, onProgress, signal) {
 
 export async function loadProfile(
   login,
-  { signal, onProgress, fetchImpl = globalThis.fetch } = {},
+  { signal, onProgress, onOverview, includeMetadata = true, fetchImpl = globalThis.fetch } = {},
 ) {
-  const name = typeof login === 'string' ? login.trim().replace(/^@/, '') : '';
-  if (!LOGIN.test(name)) throw new Error('请输入有效的 GitHub 用户名。');
+  const name = parseLogin(login);
+  if (!name) throw new Error('请输入有效的 GitHub 用户名。');
   const limits = { hit: false };
   const get = client(fetchImpl, signal, limits);
   onProgress?.('正在查找 GitHub 账号');
@@ -184,14 +195,16 @@ export async function loadProfile(
     throw new Error('无法确认该 GitHub 用户。');
   const result = await search(get, user.login, onProgress);
   signal?.throwIfAborted();
-  const repos = await enrich(get, result.prs, user.login, onProgress, signal);
-  signal?.throwIfAborted();
-  return {
+  const overview = {
     login: user.login,
     avatarUrl: user.avatar_url,
     updatedAt: new Date().toISOString(),
     ...result,
-    limited: limits.hit,
-    repos,
   };
+  if (result.prs.some((pr) => pr.mergedAt)) {
+    onOverview?.({ ...overview, repos: [], limited: limits.hit });
+  }
+  const repos = await enrich(get, result.prs, user.login, onProgress, signal, includeMetadata);
+  signal?.throwIfAborted();
+  return { ...overview, limited: limits.hit, repos };
 }
