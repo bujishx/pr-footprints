@@ -72,3 +72,7 @@ node --test
 node scripts/card.mjs --sample > sample.svg
 node scripts/card.mjs USERNAME > pr-footprints.svg
 ```
+
+## License
+
+Copyright © 2026 bujishx. The project code and documentation are available under the [MIT License](LICENSE). Third-party data, names and artwork retain their respective rights.

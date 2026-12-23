@@ -68,3 +68,7 @@ node --test
 node scripts/card.mjs --sample > sample.svg
 node scripts/card.mjs USERNAME > pr-footprints.svg
 ```
+
+## 许可证
+
+版权所有 © 2026 bujishx。项目代码和文档采用 [MIT 许可证](LICENSE)。第三方数据、名称和图像的权利归各自权利人所有。
