@@ -956,3 +956,81 @@ dialog .foot {
     font-size: 13px;
   }
 }
+.tools .source {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #193b3e;
+  padding: 7px 12px;
+  border: 1px solid #cbded9;
+  border-radius: 9px;
+}
+.source:hover {
+  text-decoration: none;
+  background: #eff9f4;
+}
+.source svg {
+  fill: #ffda8e;
+  stroke: #8c5b15;
+}
+.tools {
+  flex-shrink: 0;
+}
+.intro > div {
+  flex: 1;
+}
+dialog a,
+details summary {
+  color: var(--green);
+  font-weight: 600;
+}
+details {
+  border-top: 1px solid var(--line);
+  padding-top: 13px;
+}
+details summary {
+  cursor: pointer;
+  font-size: 14px;
+}
+.sample-guide {
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: #e4f6ef;
+  font-size: 14px;
+}
+.sample-guide button {
+  color: var(--green);
+  padding: 5px;
+  text-decoration: underline;
+}
+dialog code {
+  overflow-wrap: anywhere;
+  font-size: 0.95em;
+}
+dialog textarea {
+  display: block;
+  margin: 12px 0;
+}
+dialog #yaml {
+  height: 155px;
+  white-space: pre;
+}
+dialog .buttons {
+  gap: 5px;
+}
+@media (max-width: 660px) {
+  .tools .source {
+    padding: 7px;
+    gap: 4px;
+  }
+  dialog .buttons button {
+    font-size: 13px;
+    padding: 7px 8px;
+  }
+}
+@media (max-width: 470px) {
+  .tools .source {
+    font-size: 0;
+    gap: 0;
+  }
+}

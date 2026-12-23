@@ -1,45 +1,73 @@
-# PR Footprints · GitHub 贡献足迹
+# PR Footprints
 
-[打开在线工具](https://bujishx.github.io/pr-footprints/) · [English](#english) · [反馈问题](https://github.com/bujishx/pr-footprints/issues)
+**Where did your PRs land?** See which projects merged your pull requests and which ones list you as a contributor. Put both counts on your GitHub profile.
 
-**给哪些项目提交过代码？多少 PR 已合并？哪些项目的贡献者名单已经能查到我？** 输入一个 GitHub 用户名即可分别查看。查询公开数据，无需登录或填写令牌。
+[**Try it with your username →**](https://bujishx.github.io/pr-footprints/?lang=en) · [中文说明](README.zh-CN.md) · [Weekly card](#weekly-card) · [Report an issue](https://github.com/bujishx/pr-footprints/issues)
 
-[![示例贡献卡片](assets/sample.svg)](https://bujishx.github.io/pr-footprints/)
+[![Example profile card for bujishx showing external PRs, merged projects and contributor listings](assets/sample.svg)](https://bujishx.github.io/pr-footprints/?lang=en)
 
-## 使用
+## Check your contributions
 
-1. 在搜索栏输入 GitHub 用户名，或点示例旁的「查最新」。首页示例为标注了日期的快照。
-2. 在「合并项目」点合并次数，查看该仓库对应的 PR。也可切到「PR 记录」，搜索标题、仓库或编号，筛选状态。CSV 导出包含本次读取的所有记录。
-3. 点击卡片图标，下载 SVG 并将它放到个人主页 README 同一目录，复制界面给出的 Markdown。图片保留导出时的数据，重新下载即可更新。分享按钮生成的查询链接会重新请求公开数据。
+1. Enter a GitHub username or paste a profile URL. The browser reads public data directly from GitHub. No sign-in or personal token needed.
+2. Open a project's **merged** count to see the individual PRs. Use the **Listed** filter to find projects where GitHub returned your account in the contributor list.
+3. Choose **Profile card** to copy Markdown and download the SVG, or **Share** for a PNG and a link that reruns the lookup. Export all fetched PRs as CSV for a spreadsheet.
 
-## 统计口径
+[![Search results showing project filters, PRs and separate contributor checks](assets/dashboard.png)](https://bujishx.github.io/pr-footprints/?lang=en)
 
-- 只计本人发起、目标仓库不属于本人账号的公开 PR。向组织提交的 PR 也会计入。按创建时间最多读取最近 500 条。不完整时显示样本量和搜索匹配数。
-- 合并率 = 已合并 PR 数 ÷ 本次读取的全部 PR 数。分母包含开放中和未合并关闭的 PR。
-- 按最近合并时间核对最多 8 个仓库，每个最多查看 200 名贡献者。若名单超过上限且未查到该用户，或请求失败，标为「未核实」。名单可能延迟或包含此前的其他贡献。
-- 项目 Star 按能查到数据的已合并仓库去重相加，表示项目热度。地区仅来自仓库所有者公开自填的资料。
-- 使用 [GitHub REST API](https://docs.github.com/en/rest)。浏览器直接请求 GitHub，当前页面会短暂缓存同一账号的查询。请求额度不足时请稍后重试。
+## Weekly card
 
-## 本地运行
+For a one-time snapshot, save `pr-footprints.svg` next to your profile README and paste the Markdown from the app. **Search for your own username first.** The initial example belongs to @bujishx.
 
-使用现代浏览器和 Node.js 22 或更高版本。无需安装 npm 依赖。在项目根目录启动静态服务器，再访问 [本机页面](http://127.0.0.1:8080/)。
+To generate the SVG automatically, add this file to **your public personal profile repository** (`USERNAME/USERNAME`) on its default branch. Save it as `.github/workflows/pr-footprints.yml`.
+
+```yaml
+name: Update PR Footprints
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+
+permissions:
+  contents: write
+
+jobs:
+  card:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: bujishx/pr-footprints@0f5e8380972d2eccd2073054626a9db2061e66a1
+```
+
+Open **Actions → Update PR Footprints → Run workflow** once on the default branch. In `README.md`, replace `USERNAME` below with your GitHub handle.
+
+```md
+[![My PR Footprints](./pr-footprints.svg)](https://bujishx.github.io/pr-footprints/?user=USERNAME&lang=en)
+```
+
+[See a working profile](https://github.com/bujishx) · [View the workflow](https://github.com/bujishx/bujishx/blob/main/.github/workflows/pr-footprints.yml) · [Review the pinned action](https://github.com/bujishx/pr-footprints/tree/0f5e8380972d2eccd2073054626a9db2061e66a1)
+
+The workflow runs on Mondays at 06:17 UTC and on manual dispatch. It uses the built-in GitHub token with `contents: write` to commit the card. It doesn't check out your repository or require a personal secret. It leaves an unrelated file at the target path alone and skips the write on incomplete API responses. If your branch rules prevent direct writes, use the manual SVG.
+
+## How to read the numbers
+
+- **External PRs** are public pull requests authored by the account in repositories it doesn't own, including organizations. The report covers up to the latest 500 by creation date. The merge rate includes open and closed PRs in the denominator.
+- **Contributor lists** are a separate check. A merge can appear before a list updates, and a listing can reflect other work. PR Footprints checks up to 200 contributors in each of the eight most recently merged-into repositories. A truncated or unavailable list without a match stays **Unverified**. A dash means no checks completed and ≥ marks a lower bound.
+- **Stars** belong to distinct repositories with available data. Locations come from public owner profiles.
+- **Privacy and limits**. The site has no analytics scripts. The web app keeps successful lookups in tab memory for three minutes. Usernames appear in share links. GitHub may throttle requests. If that happens, wait and retry. The demo and exported images are dated snapshots.
+
+## Run locally
+
+Use Node.js 22 or newer for the tests and command-line card generator. No package installation is required. For the app, serve the repository with a static web server.
 
 ```sh
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-运行离线测试、生成示例卡片，或从公开 API 导出指定用户的卡片。
+Open [localhost:8080](http://127.0.0.1:8080/). In another terminal, run the tests or generate a card locally.
 
 ```sh
 node --test
-node scripts/card.mjs --sample > assets/sample.svg
-node scripts/card.mjs bujishx > pr-footprints.svg
+node scripts/card.mjs --sample > sample.svg
+node scripts/card.mjs USERNAME > pr-footprints.svg
 ```
-
-## English
-
-[Try the app in English](https://bujishx.github.io/pr-footprints/?lang=en). Look up public pull requests authored outside a user's own repositories. Explore merged projects, check contributor listings, filter PRs, export a CSV or download a dated SVG card for your profile.
-
-The app reads up to 500 recently created PRs. The merge rate includes open PRs in the denominator. It checks up to 200 contributors in each of the eight most recently merged-into projects. A missing or incomplete list is marked unverified. Stars belong to distinct projects. Locations reflect public repository owner profiles.
-
-The example is a dated snapshot. Lookups go directly to GitHub's public API and may be rate-limited. No token, sign-in or package installation is required. Use the commands above to serve the site, run offline tests or render a profile card.

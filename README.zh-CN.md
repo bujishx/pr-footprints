@@ -1,0 +1,69 @@
+# PR Footprints · GitHub 贡献足迹
+
+**PR 已经合并了，贡献者名单里能找到我吗？** 输入 GitHub 用户名或粘贴个人主页链接，分别查看合并记录和名单核对结果。
+
+[**查询我的贡献 →**](https://bujishx.github.io/pr-footprints/?lang=zh) · [English](README.md) · [反馈问题](https://github.com/bujishx/pr-footprints/issues)
+
+[![bujishx 的个人主页贡献卡片](assets/sample.svg)](https://bujishx.github.io/pr-footprints/?lang=zh)
+
+## 第一次使用
+
+1. 打开网站，先查询自己的账号。首页的示例是 @bujishx 的历史快照。浏览器直接访问 GitHub 公开接口，无需登录或填写令牌。
+2. 在「合并项目」下点合并次数，可查看对应的 PR。选「已上榜」查看贡献者名单里已找到你的项目。在「PR 记录」中可按标题、仓库、编号和状态筛选。CSV 导出包含本次读取的全部记录。
+3. 点「生成贡献卡片」下载 SVG，把它放在个人主页 README 同一目录并粘贴页面给出的 Markdown。点「分享」可下载 PNG 或复制链接。图片显示导出时的数据，链接打开时会重新查询。
+
+## 让卡片每周自动更新
+
+在你的公开同名个人主页仓库 `用户名/用户名` 的默认分支新建 `.github/workflows/pr-footprints.yml`，写入以下内容。也可直接在网页卡片弹窗下载这个文件。
+
+```yaml
+name: Update PR Footprints
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+
+permissions:
+  contents: write
+
+jobs:
+  card:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: bujishx/pr-footprints@0f5e8380972d2eccd2073054626a9db2061e66a1
+```
+
+在 **Actions → Update PR Footprints → Run workflow** 选择默认分支并手动运行一次。将下一行的 `USERNAME` 替换为自己的用户名，再加入个人主页的 `README.md`。
+
+```md
+[![我的 GitHub 贡献足迹](./pr-footprints.svg)](https://bujishx.github.io/pr-footprints/?user=USERNAME&lang=zh)
+```
+
+[主页示例](https://github.com/bujishx) · [运行配置](https://github.com/bujishx/bujishx/blob/main/.github/workflows/pr-footprints.yml) · [固定版本的源代码](https://github.com/bujishx/pr-footprints/tree/0f5e8380972d2eccd2073054626a9db2061e66a1)
+
+工作流在每周一北京时间 14:17 调度，也可以手动触发。它使用 GitHub 内置令牌和 `contents: write` 权限，提交根目录的 `pr-footprints.svg`。无需个人令牌，不检出你的仓库。目标位置有无关文件、接口限流或返回数据不完整时会停止写入。默认分支受保护而无法直接提交时，可以使用手动下载的 SVG。
+
+## 数字怎么读
+
+- **外部 PR** 只计算本人发起、目标仓库不在本人账号下的公开 PR，包括向组织提交的 PR。按创建时间最多读取最近 500 条。合并率的分母包括开放中、已合并和未合并关闭的记录。
+- **贡献者名单** 按最近合并时间核对最多 8 个仓库，每个最多查看 200 名贡献者。名单可能延迟，也可能包含你此前的其他贡献。超出上限未查到、请求失败时显示「未核实」。卡片上 ≥ 表示至少已核实的数量，破折号表示还没有完成核对。
+- **项目 Star** 按能查到数据的已合并仓库去重相加。地区来自仓库所有者公开填写的资料。
+- **隐私与限流**。网页没有访问统计脚本，成功的查询会在当前标签页内存里缓存三分钟。分享链接会包含用户名。遇到 GitHub 限流时请稍后重试。
+
+## 本地运行
+
+项目无需安装第三方依赖。用静态服务器打开网页，使用 Node.js 22 或更高版本运行测试和命令行工具。
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1
+```
+
+访问 [本地页面](http://127.0.0.1:8080/)。另开终端运行测试，或将用户名替换为自己的账号生成卡片。
+
+```sh
+node --test
+node scripts/card.mjs --sample > sample.svg
+node scripts/card.mjs USERNAME > pr-footprints.svg
+```

@@ -1,4 +1,5 @@
-import { loadProfile } from './github.mjs';
+import { loadProfile, parseLogin } from './github.mjs';
+import { actionCommit, asPNG, markdown, queryURL, workflow } from './share.mjs';
 import { summarize, exportCSV } from './stats.mjs';
 import { renderCard } from './card.mjs';
 
@@ -46,56 +47,94 @@ function download(text, name, type) {
 }
 
 function modal(title, content) {
-  $('#body').innerHTML = `<h2>${title}</h2>${content}`;
+  $('#body').innerHTML = `<h2 id="dialog-title">${title}</h2>${content}`;
   $('#modal').showModal();
 }
 
-function copy(text) {
-  const field = $('#body textarea');
+async function copy(field, feedback) {
   field.select();
-  navigator.clipboard
-    ?.writeText(text)
-    .then(() => {
-      $('#body .foot').textContent = t('已复制', 'Copied');
-    })
-    .catch(() => {
-      $('#body .foot').textContent = t('请手动复制已选内容', 'Copy the selected text manually');
-    });
+  try {
+    await navigator.clipboard.writeText(field.value);
+    feedback.textContent = t('已复制', 'Copied');
+  } catch {
+    feedback.textContent = t('请手动复制已选内容', 'Copy the selected text manually');
+  }
 }
 
 function shareURL() {
-  const url = new URL('./', location.href);
-  url.searchParams.set('user', profile.login);
-  if (english) url.searchParams.set('lang', 'en');
-  return url.href;
+  return queryURL(location.href, profile.login, english);
+}
+
+function bindPNG(svg, login) {
+  const button = $('#png');
+  const message = $('#body .foot');
+  button.onclick = async () => {
+    button.disabled = true;
+    try {
+      download(await asPNG(svg), login + '-footprints.png', 'image/png');
+    } catch {
+      message.textContent = t(
+        'PNG 导出失败，请下载 SVG。',
+        'PNG unavailable. Try the SVG download.',
+      );
+    } finally {
+      button.disabled = false;
+    }
+  };
 }
 
 function showCard() {
   const svg = renderCard(summary);
   const name = 'pr-footprints.svg';
-  const text = `[![PR Footprints · @${profile.login}](./${name})](${shareURL()})`;
+  const text = markdown(profile.login, shareURL());
   modal(
-    t('贡献卡片', 'Profile card'),
+    sample ? t('示例卡片', 'Sample card') : t('贡献卡片', 'Profile card'),
     `
     <img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}" alt="PR Footprints · ${esc(profile.login)}">
-    <p>${t('下载 SVG 放到你的 README.md 同一目录，再粘贴下面这行 Markdown。卡片显示导出时的数据，重新下载即可更新。', 'Save this SVG next to README.md and paste the Markdown below. Download the card again to update its snapshot.')}</p>
+    ${sample ? `<div class="sample-guide">${t('当前示例为', 'This sample is for')} @${esc(profile.login)}. <button id="own-card">${t('生成我的卡片', 'Make my own card')} →</button></div>` : ''}
+    <p>${t('将 SVG 放在个人主页的 README.md 旁，或用下方的工作流自动生成图片。把这行 Markdown 粘贴进 README。', 'Save the SVG next to your profile README.md or let the workflow below create it. Paste this Markdown into the README.')}</p>
     <textarea aria-label="Markdown" readonly>${esc(text)}</textarea>
-    <div class="foot" role="status"></div><div class="buttons"><button id="svg" class="primary">${t('下载 SVG', 'Download SVG')}</button><button id="copy">${t('复制 Markdown', 'Copy Markdown')}</button></div>`,
+    <div class="buttons"><button id="svg" class="primary">${t('下载 SVG', 'Download SVG')}</button><button id="copy">${t('复制 Markdown', 'Copy Markdown')}</button><button id="png">${t('另存 PNG', 'Save PNG')}</button></div>
+    <div class="foot" role="status"></div>
+    <details><summary>${t('用 GitHub Actions 每周自动更新', 'Update the card weekly with GitHub Actions')}</summary>
+    <p>${t('在公开的同名个人主页仓库中，将以下内容保存到', 'In your public USERNAME/USERNAME profile repository, save this as')} <code>.github/workflows/pr-footprints.yml</code>${t('，然后在 Actions 中手动运行一次。', ' and run it once from the Actions tab.')}</p>
+    <textarea id="yaml" aria-label="GitHub Actions YAML" readonly>${esc(workflow)}</textarea>
+    <div class="buttons"><button id="copy-workflow" class="primary">${t('复制工作流', 'Copy workflow')}</button><button id="download-workflow">${t('下载 YAML', 'Download YAML')}</button></div>
+    <div class="foot" role="status"></div>
+    <p>${t('工作流使用仓库自带的令牌写入根目录下的 pr-footprints.svg。请先检查写入权限和', 'The action uses the built-in token to write pr-footprints.svg at the repository root. Review write access and the')} <a href="${gh}bujishx/pr-footprints/tree/${actionCommit}" target="_blank" rel="noopener">${t('固定版本的源码', 'pinned source')} ↗</a></p></details>`,
   );
   $('#svg').onclick = () => download(svg, name, 'image/svg+xml');
-  $('#copy').onclick = () => copy(text);
+  if (sample)
+    $('#own-card').onclick = () => {
+      $('#modal').close();
+      $('#login').focus();
+      $('#login').select();
+      inform(
+        t(
+          '输入你的用户名，查询完成后再生成卡片。',
+          'Enter your username, then open the profile card on your results.',
+        ),
+      );
+    };
+  $('#copy').onclick = () => copy($('#body textarea'), $('#body .foot'));
+  $('#copy-workflow').onclick = () => copy($('#yaml'), $('details .foot'));
+  $('#download-workflow').onclick = () => download(workflow, 'pr-footprints.yml', 'text/yaml');
+  bindPNG(svg, profile.login);
 }
 
 function share() {
   const url = shareURL();
+  const svg = renderCard(summary);
   modal(
     t('分享查询', 'Share lookup'),
     `
-    <p>${t('对方打开链接时会重新查询公开数据。', 'This link runs a fresh lookup of public data when opened.')}</p>
+    <img src="data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}" alt="PR Footprints · ${esc(profile.login)}">
+    <p>${t('分享链接会重新查询公开数据。下载 PNG 可保留这一次的记录。', 'The link refreshes public data when opened. Save a PNG to share this snapshot.')}</p>
     <textarea aria-label="URL" readonly>${esc(url)}</textarea><div class="foot" role="status"></div>
-    <button class="primary" id="copy">${t('复制链接', 'Copy link')}</button>`,
+    <div class="buttons"><button class="primary" id="copy">${t('复制链接', 'Copy link')}</button><button id="png">${t('下载 PNG', 'Download PNG')}</button></div>`,
   );
-  $('#copy').onclick = () => copy(url);
+  $('#copy').onclick = () => copy($('#body textarea'), $('#body .foot'));
+  bindPNG(svg, profile.login);
 }
 
 function help() {
@@ -140,7 +179,13 @@ function sidebar() {
     }`;
 }
 
-function render() {
+function warning() {
+  return profile.limited
+    ? `<div class="notice">${t('GitHub 暂时限制了请求。部分名单、Star 或地区未能核对，未核实的项目不算作未入榜。', 'GitHub limited some requests. Contributor counts, stars or locations may be incomplete. Unverified repositories remain unknown.')}</div>`
+    : '';
+}
+
+function statistics() {
   const s = summary;
   const metrics = [
     [s.total, t('外部 PR', 'External PRs')],
@@ -151,6 +196,11 @@ function render() {
       t('已进贡献者名单', 'Contributor lists'),
     ],
   ];
+  return metrics.map(([v, k]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('');
+}
+
+function render() {
+  const s = summary;
   const stamp = new Date(s.updatedAt).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
   const source = sample ? t('示例快照', 'Sample') : t('查询时间', 'Fetched');
   const avatar = /^https:\/\/avatars\.githubusercontent\.com\//.test(profile.avatarUrl)
@@ -164,9 +214,9 @@ function render() {
       <small>${source} · ${stamp} ${reload}</small></div></div>
       <div class="buttons"><button id="share" class="share" aria-label="${t('分享', 'Share')}" title="${t('分享', 'Share')}">${icon('share')}</button>
       <button id="card" aria-label="${t('生成贡献卡片', 'Create profile card')}">${icon('card')}<span class="wide">${t('生成贡献卡片', 'Profile card')}</span></button></div></div>
-      <div class="stats">${metrics.map(([v, k]) => `<div class="stat"><b>${v}</b><span>${k}</span></div>`).join('')}</div></section>
+      <div class="stats">${statistics()}</div></section>
       ${s.incomplete ? `<div class="notice">${t('仅统计本次读取的 ' + s.total + ' 条 PR。搜索匹配 ' + profile.total + ' 条，可能受分页、索引或额度限制。', 'Partial results. Showing ' + s.total + ' fetched PRs of ' + profile.total + ' search matches. Pagination, indexing or API limits may apply.')}</div>` : ''}
-      ${profile.limited ? `<div class="notice">${t('GitHub 暂时限制了请求。部分名单、Star 或地区未能核对，未核实的项目不算作未入榜。', 'GitHub limited some requests. Contributor counts, stars or locations may be incomplete. Unverified repositories remain unknown.')}</div>` : ''}
+      <div id="warning">${warning()}</div>
       <div class="columns"><section class="panel list">
       <div class="panel-title"><div class="tabs">
       <button id="projects">${t('合并项目', 'Projects')}<span>${s.projects}</span></button>
@@ -241,6 +291,7 @@ function drawRows() {
       (projects ? r.name : r.repo + ' ' + r.title + ' #' + r.number).toLowerCase().includes(query),
   );
   const labels = stateNames();
+  page = Math.min(page, Math.max(0, Math.ceil(rows.length / batchSize) - 1));
   const start = page * batchSize;
   const shown = rows.slice(start, start + batchSize);
   const color = {
@@ -288,21 +339,26 @@ function translate() {
   document.documentElement.lang = t('zh-CN', 'en');
   $('h1').textContent = t('GitHub 贡献足迹', 'GitHub contribution footprint');
   $('#subtitle').textContent = t(
-    '查询公开 PR、合并项目和贡献者名单。无需登录。',
-    'Explore public pull requests and contributor listings. No sign-in required.',
+    '查看哪些项目合并了你的 PR，核对贡献者名单，生成主页卡片。无需登录。',
+    'See who merged your PRs, check contributor lists and make a README card. No sign-in.',
   );
   $('#help').textContent = t('数据说明', 'About');
   $('#lang').textContent = t('EN', '中文');
   $('#go').textContent = t('查询', 'Explore');
-  $('#login').placeholder = t('输入 GitHub 用户名', 'GitHub username');
+  $('#login').placeholder = t('GitHub 用户名或主页链接', 'GitHub username or profile URL');
   $('#login').setAttribute('aria-label', $('#login').placeholder);
   $('#login').setCustomValidity('');
   $('#feedback').textContent = t('反馈问题 ↗', 'Report an issue ↗');
+  $('.source').innerHTML = icon('star') + t('在 GitHub 加星', 'Star on GitHub');
+  $('.source').setAttribute(
+    'aria-label',
+    t('前往 GitHub 给 PR Footprints 加星', 'Star PR Footprints on GitHub'),
+  );
   document.title = 'PR Footprints · ' + $('h1').textContent;
 }
 function inform(message = '', action = '', callback = null) {
   const box = $('#status');
-  box.className = action ? 'warn' : '';
+  box.className = action && action !== t('取消', 'Cancel') ? 'warn' : '';
   box.textContent = message;
   if (action) {
     const b = document.createElement('button');
@@ -316,17 +372,19 @@ function setBusy(busy) {
   $('#go').disabled = busy;
   $('#lang').disabled = busy;
   $('#view').setAttribute('aria-busy', busy);
+  for (const button of document.querySelectorAll('#card, #share, #reload')) button.disabled = busy;
 }
-function display(data, isSample) {
+function display(data, isSample, initialValue) {
   profile = data;
   sample = isSample;
   summary = summarize(data);
   tab = null;
-  $('#login').value = isSample ? '' : profile.login;
+  if ($('#login').value === initialValue) $('#login').value = isSample ? '' : profile.login;
   render();
 }
 
 async function demo() {
+  const initialValue = $('#login').value;
   currentRequest?.abort();
   const req = (currentRequest = new AbortController());
   setBusy(true);
@@ -336,7 +394,7 @@ async function demo() {
     if (!response.ok) throw new Error();
     const data = await response.json();
     if (currentRequest !== req) return;
-    display(data, true);
+    display(data, true, initialValue);
     history.replaceState(null, '', english ? '?lang=en' : '?lang=zh');
   } catch {
     if (!req.signal.aborted)
@@ -350,8 +408,9 @@ async function search(value) {
   currentRequest?.abort();
   const req = (currentRequest = new AbortController());
   setBusy(true);
-  const key = value.trim().replace(/^@/, '').toLowerCase();
+  const key = parseLogin(value).toLowerCase();
   const hit = cache.get(key);
+  let preview = false;
   try {
     inform(t('正在查询公开记录…', 'Looking up public activity…'));
     const data =
@@ -359,6 +418,13 @@ async function search(value) {
         ? hit.data
         : await loadProfile(value, {
             signal: req.signal,
+            onOverview(data) {
+              if (req !== currentRequest || req.signal.aborted) return;
+              preview = true;
+              display(data, false, value);
+              setBusy(true);
+              history.replaceState(null, '', shareURL());
+            },
             onProgress: (msg) => {
               if (req === currentRequest)
                 inform(
@@ -379,7 +445,17 @@ async function search(value) {
     if (req !== currentRequest || req.signal.aborted) return;
     if (!data.limited && (!hit || hit.data !== data)) cache.set(key, { data, at: Date.now() });
     if (cache.size > 12) cache.delete(cache.keys().next().value);
-    display(data, false);
+    if (preview) {
+      // Preserve the selected tab, filter and page while the slow requests finish.
+      profile = data;
+      summary = summarize(data);
+      $('.stats').innerHTML = statistics();
+      $('aside').innerHTML = sidebar();
+      $('#warning').innerHTML = warning();
+      if (tab === 'projects') drawRows();
+    } else {
+      display(data, false, value);
+    }
     history.replaceState(null, '', shareURL());
     inform();
   } catch (error) {
@@ -415,7 +491,7 @@ $('#lang').onclick = () => {
 };
 translate();
 if (params.get('user')) {
-  $('#login').value = params.get('user').slice(0, 40);
+  $('#login').value = params.get('user').slice(0, 256);
   search(params.get('user'));
 } else {
   demo();
