@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="248" viewBox="0 0 900 248" role="img" aria-labelledby="title summary">
   <title id="title">PR Footprints for @bujishx</title>
-  <desc id="summary">Public external PRs as of 2026-12-23 UTC. 9 of 39 merged across 8 repositories. Confirmed on at least 8 contributor lists.</desc>
+  <desc id="summary">Public external PRs as of 2026-12-23 UTC. 9 of 40 merged across 8 repositories. Confirmed on at least 8 contributor lists.</desc>
   <defs>
     <linearGradient id="sky" x2="1" y2=".16"><stop stop-color="#0d2330"/><stop offset=".59" stop-color="#102c38"/><stop offset="1" stop-color="#28606b"/></linearGradient>
     <linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffe4a2"/><stop offset="1" stop-color="#ff9458"/></linearGradient>
@@ -29,7 +29,7 @@
       <text x="74" y="41" fill="#98e9cb" font-size="16" letter-spacing="2.4" font-weight="bold">PR FOOTPRINTS</text>
       <text x="34" y="96" fill="#f6faf8" font-size="39" font-family="monospace" font-weight="bold">@bujishx</text>
       <g fill="#98e9cb" font-size="36" font-weight="bold">
-        <text x="36" y="151">9<tspan dx="7" fill="#bfdbde" font-size="22" font-weight="normal">/ 39</tspan></text>
+        <text x="36" y="151">9<tspan dx="7" fill="#bfdbde" font-size="22" font-weight="normal">/ 40</tspan></text>
         <text x="214" y="151">8</text>
         <text x="396" y="151">8</text>
       </g>

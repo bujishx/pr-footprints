@@ -1,10 +1,20 @@
 {
   "login": "bujishx",
   "avatarUrl": "https://avatars.githubusercontent.com/u/47499248?v=4",
-  "updatedAt": "2026-12-23T04:07:30Z",
-  "total": 39,
+  "updatedAt": "2026-12-23T04:26:41Z",
+  "total": 40,
   "incomplete": false,
   "prs": [
+    {
+      "repo": "abhisheknaiidu/awesome-github-profile-readme",
+      "number": 1970,
+      "title": "Add PR Footprints to profile README tools",
+      "url": "https://github.com/abhisheknaiidu/awesome-github-profile-readme/pull/1970",
+      "state": "open",
+      "createdAt": "2026-12-23T04:26:17Z",
+      "updatedAt": "2026-12-23T04:26:17Z",
+      "mergedAt": null
+    },
     {
       "repo": "FaustDream/Reflow",
       "number": 9,
@@ -398,6 +408,13 @@
   ],
   "repos": [
     {
+      "name": "abhisheknaiidu/awesome-github-profile-readme",
+      "stars": 31894,
+      "language": null,
+      "credit": "unknown",
+      "location": "london"
+    },
+    {
       "name": "FaustDream/Reflow",
       "stars": 12,
       "language": "TypeScript",
@@ -420,14 +437,14 @@
     },
     {
       "name": "GuDong2003/xianyu-auto-reply-fix",
-      "stars": 3246,
+      "stars": 3247,
       "language": "Python",
       "credit": "listed",
       "location": null
     },
     {
       "name": "Christ9038/Ydisks-Xianyu-Helper",
-      "stars": 2965,
+      "stars": 2966,
       "language": "Go",
       "credit": "unknown",
       "location": "Beijing"
@@ -476,7 +493,7 @@
     },
     {
       "name": "azakhary/humanoit",
-      "stars": 6882,
+      "stars": 6890,
       "language": "JavaScript",
       "credit": "unknown",
       "location": null
@@ -490,7 +507,7 @@
     },
     {
       "name": "StanislavV01/pdfctx",
-      "stars": 1109,
+      "stars": 1111,
       "language": "Python",
       "credit": "unknown",
       "location": "Warsaw "
@@ -539,7 +556,7 @@
     },
     {
       "name": "andrewyng/openworker",
-      "stars": 24145,
+      "stars": 24146,
       "language": "Rust",
       "credit": "unknown",
       "location": null
@@ -602,42 +619,42 @@
     },
     {
       "name": "Ray-lea/Argus",
-      "stars": 33168,
+      "stars": 33186,
       "language": "Rust",
       "credit": "unknown",
       "location": null
     },
     {
       "name": "langgenius/dify",
-      "stars": 163564,
+      "stars": 163567,
       "language": "Python",
       "credit": "unknown",
       "location": null
     },
     {
       "name": "openai/whisper",
-      "stars": 115363,
+      "stars": 115366,
       "language": "Python",
       "credit": "unknown",
       "location": null
     },
     {
       "name": "anomalyco/opencode",
-      "stars": 235404,
+      "stars": 235406,
       "language": "Rust",
       "credit": "unknown",
       "location": null
     },
     {
       "name": "openai/openai-cookbook",
-      "stars": 78647,
+      "stars": 78648,
       "language": "Jupyter Notebook",
       "credit": "unknown",
       "location": null
     },
     {
       "name": "ollama/ollama",
-      "stars": 191103,
+      "stars": 191105,
       "language": "Go",
       "credit": "unknown",
       "location": null
